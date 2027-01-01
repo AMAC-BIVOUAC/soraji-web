@@ -19,19 +19,19 @@ const kodama=(()=>{
  }
  function liberer(){if(tex)for(const t of Object.values(tex))t?.close?.();tex=null;attente=null}
  function oublier(){tex=null;attente=null}
- // ---- Le vent de la nuit : une brise, et parfois une rafale qui traverse.
+ // ---- Le vent de la nuit : une brise à peine sensible. De temps en temps, au hasard, un souffle ; plus rarement une rafale. Puis le calme revient.
  const PAS=1/60,CELERITE=380,trace=new Float32Array(256);let tete=0
- const vent={v:0,dans:6,reste:0,pic:0,duree:1}
+ const vent={v:0,dans:entre(14,34),reste:0,pic:0,duree:1}
  function souffler(dt){
   vent.dans-=dt
   if(vent.dans<0&&vent.reste<=0){
-   vent.duree=entre(3,6);vent.reste=vent.duree;vent.pic=entre(.5,1);vent.dans=vent.duree+entre(11,27)
+   const fort=random()<.22;vent.duree=fort?entre(4,6):entre(5,9);vent.reste=vent.duree;vent.pic=fort?entre(.5,.75):entre(.16,.36);vent.dans=vent.duree+entre(20,62)
    // Le carillon est loin dans le vent : il tinte un peu après le passage de la rafale.
-   if(random()<.8)soundscape.carillon?.(entre(1.2,3.2),vent.pic)
+   if(random()<.8)soundscape.carillon?.(entre(1.2,3.2),min(1,.4+vent.pic))
   }
   let g=0;if(vent.reste>0){vent.reste-=dt;const p=1-vent.reste/vent.duree;g=vent.pic*doux(p/.3)*(1-doux((p-.45)/.55))}
-  const but=.25+.10*sin(temps*.21)+.07*sin(temps*.57+2)+.05*sin(temps*1.5+1)+g
-  vent.v+=(but-vent.v)*(1-exp(-dt*3));tete=(tete+1)&255;trace[tete]=vent.v
+  const but=.09+.035*sin(temps*.17)+.025*sin(temps*.41+2)+g
+  vent.v+=(but-vent.v)*(1-exp(-dt*2.2));tete=(tete+1)&255;trace[tete]=vent.v
  }
  const ventEn=x=>trace[(tete-floor(borne(x/CELERITE/PAS,0,254))+256)&255]
  // ---- Le cadre visible, et la place du plateau : rien ne passe dessous.
@@ -58,7 +58,7 @@ const kodama=(()=>{
  function plier(dt){
   for(const p of pieces){
    const u=ventEn(p.cx),pousse=1-exp(-1.2*max(0,u)),fr=p.W*.5
-   const but=p.F*(p.bras*pousse*.95+(.16+.62*u)*(.62*sin(temps*fr+p.e)+.38*sin(temps*fr*1.63+p.e*2.3)))
+   const but=p.F*(p.bras*pousse*.95+(.055+.60*u)*(.62*sin(temps*fr+p.e)+.38*sin(temps*fr*1.63+p.e*2.3)))
    p.v+=(-p.W*p.W*(p.a-but)-p.W*.42*p.v)*dt;p.a+=p.v*dt
   }
  }
@@ -87,10 +87,10 @@ const kodama=(()=>{
  function voler(dt){
   for(const l of lucioles){
    if((l.h-=dt)<0){l.h=entre(9,24);[l.hx,l.hy]=l.i<3?[BOIS[l.i][0]+entre(-34,34),BOIS[l.i][1]+entre(-26,26)]:l.i<12?surBois():nids[random()*nids.length|0].map(v=>v+entre(-60,60))}
-   if((l.t-=dt)<0){l.but=l.but>.5?entre(.0,.12):1;l.t=l.but>.5?entre(1.6,4.6):entre(.7,l.i<3?1.6:3.2)}
+   if((l.t-=dt)<0){l.but=l.but>.5?entre(.0,.12):1;l.t=l.but>.5?entre(2.4,6):entre(1.2,l.i<3?2.4:5)}
    l.b+=(l.but-l.b)*(1-exp(-dt*(l.but>l.b?2.6:1.5)))
-   const u=ventEn(l.x),dx=l.hx-l.x,dy=l.hy-l.y,d=hypot(dx,dy)||1,f=min(1,d/70)*17
-   l.vx+=(dx/d*f+19*sin(temps*.83+l.p*5)+12*sin(temps*1.9+l.p*11)+u*9-l.vx*1.05)*dt;l.vy+=(dy/d*f+17*cos(temps*.71+l.p*7)+11*sin(temps*2.3+l.p*3)-l.vy*1.05)*dt
+   const u=ventEn(l.x),dx=l.hx-l.x,dy=l.hy-l.y,d=hypot(dx,dy)||1,f=min(1,d/70)*11
+   l.vx+=(dx/d*f+11*sin(temps*.6+l.p*5)+5*sin(temps*1.3+l.p*11)+u*9-l.vx*1.05)*dt;l.vy+=(dy/d*f+10*cos(temps*.52+l.p*7)+5*sin(temps*1.5+l.p*3)-l.vy*1.05)*dt
    l.x+=l.vx*dt;l.y+=l.vy*dt;[l.x,l.y]=ecarter(l.x,l.y,9)
    l.o=l.b*(.9+.1*sin(temps*7+l.p))
   }
@@ -98,7 +98,7 @@ const kodama=(()=>{
  // ---- Les champignons respirent, et sèment une poussière d'or.
  const CHAMP=[[1079,556,1],[1037,590,.55],[1111,606,.5],[1078,626,.45]]
  const souffleDe=i=>.84+.16*sin(temps*.9+i*1.3)+.05*sin(temps*2.1+i*2)
- let spores=[],poussieres=[],chutes=[],prochaine=entre(3,9)
+ let spores=[],poussieres=[],chutes=[],prochaine=entre(12,35)
  const brumes=Array.from({length:13},(_,i)=>({x:entre(-100,1350),y:i%3?entre(980,1260):entre(-10,190),r:entre(110,210),o:entre(.07,.13),i:i%3,a:random()*TAU,va:entre(-.03,.03),p:random()*TAU}))
  function semer(dt){
   if(random()<dt*5&&spores.length<46){const [x,y,t]=CHAMP[random()*4|0];spores.push({x:x+entre(-34,34)*t,y:y+6*t,vx:0,vy:-5,t:0,m:entre(4,9),r:entre(.55,1.35),p:random()*9})}
@@ -110,7 +110,7 @@ const kodama=(()=>{
   for(const b of brumes){const u=ventEn(b.x);b.x+=(7+24*u)*dt;b.a+=b.va*dt;if(b.x>1254+b.r*1.6){b.x=-b.r*1.6;b.r=entre(110,210)}}
   // De temps en temps, une feuille se détache, tournoie et se pose.
   if((prochaine-=dt)<0){
-   prochaine=entre(9,24);const h=demi(),haut=random()<.5,y=haut?CY-h-entre(26,110):CY+h+entre(40,170),x=entre(340,910),H=haut?entre(230,330):y-(CY+h)-8
+   prochaine=entre(28,75);const h=demi(),haut=random()<.5,y=haut?CY-h-entre(26,110):CY+h+entre(40,170),x=entre(340,910),H=haut?entre(230,330):y-(CY+h)-8
    chutes.push({x,y,d:H,H,v:entre(24,34),p:random()*TAU,a:random()*TAU,va:entre(-1.2,1.2),f:petites[random()*petites.length|0],e:entre(.8,1.05),t:0,m:entre(6,12),c:entre(.8,1)})
   }
   for(const c of chutes){
@@ -138,13 +138,13 @@ const kodama=(()=>{
   // La mousse
   if(!fige)for(const m of mousses){
    const [x0,y0,x1,y1]=m.b;if(!voit(x0,y0,x1,y1))continue
-   for(let k=0;k<m.N;k++){const u=ventEn(m.x[k]),g=m.g[k]*(.5+1.5*u);m.pos[2*k]=m.x[k]+g*(.55*u+.62*sin(temps*1.9+m.x[k]*.06+m.y[k]*.035));m.pos[2*k+1]=m.y[k]+g*.42*sin(temps*1.5+m.x[k]*.045-m.y[k]*.06)}
+   for(let k=0;k<m.N;k++){const u=ventEn(m.x[k]),g=m.g[k]*(.18+1.5*u);m.pos[2*k]=m.x[k]+g*(.55*u+.62*sin(temps*1.9+m.x[k]*.06+m.y[k]*.035));m.pos[2*k+1]=m.y[k]+g*.42*sin(temps*1.5+m.x[k]*.045-m.y[k]*.06)}
    c.tissu(fond(),m.f,m.pos,m.uv,1254,1254)
   }
   // Les lueurs posées sur le bois
   if(tex.lueurs)ZONES.forEach(([x0,y0,x1,y1],i)=>{if(!voit(x0,y0,x1,y1))return;const q=i<3?(fige?.8:.40+.62*lucioles[i].o):(fige?1:souffleDe(0)),k=255*borne(q);c.teindre(tex.lueurs,i*300,0,300,300,(x0+x1)/2,(y0+y1)/2,x1-x0,y1-y0,0,[k,k,k,0],true)})
   // L'ombre des branches, là-haut, glisse sur le bois
-  if(tex.feuillage)for(const [x,y,l,a,o,f] of BRANCHES){const u=ventEn(x),g=fige?0:.05*u+.035*(.3+u)*sin(temps*f+x),b=a+g,w=l/2;c.teindre(tex.feuillage,0,0,512,512,x+w*(cos(b)+sin(b)),y+w*(sin(b)-cos(b)),l,l,b,[10,8,34,o])}
+  if(tex.feuillage)for(const [x,y,l,a,o,f] of BRANCHES){const u=ventEn(x),g=fige?0:.05*u+.035*(.15+u)*sin(temps*f+x),b=a+g,w=l/2;c.teindre(tex.feuillage,0,0,512,512,x+w*(cos(b)+sin(b)),y+w*(sin(b)-cos(b)),l,l,b,[10,8,34,o])}
   // Le sous-bois, derrière la souche
   if(P){
    if(tex.sousbois)c.masquer(tex.sousbois,0,0,1254,1254)

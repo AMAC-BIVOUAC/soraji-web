@@ -55,7 +55,7 @@ function noter(k,reussi){
 const apprises=()=>etapes.flat().filter(s=>s[0]==='k'&&su(num(s))).map(num)
 const dues=()=>apprises().filter(k=>(state().rev[k]?.j??0)<=today())
 let retour=null,ouverte=-1,defil=0
-function entrer(vers){retour=vers;root.hidden=false;el('overlay').inert=true;document.body.classList.add('training');document.body.classList.remove('lobby');soundscape.sync()}
+function entrer(vers){retour=vers;root.hidden=false;el('overlay').inert=true;document.body.classList.add('training');document.body.classList.remove('accueil');soundscape.sync()}
 function exit(){
  const r=retour;retour=null
  root.hidden=true;root.innerHTML='';document.body.classList.remove('training');el('overlay').inert=false

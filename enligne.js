@@ -1,10 +1,8 @@
 // Version en ligne : mise à jour à l'ouverture, écran allumé pendant le jeu.
 (()=>{
- const debut=performance.now(),sw=navigator.serviceWorker
+ const sw=navigator.serviceWorker
  if(sw){
-  const avant=!!sw.controller
-  // Une nouvelle version vient d'arriver : on recharge, mais jamais au milieu d'une grille.
-  sw.addEventListener('controllerchange',()=>{if(avant&&performance.now()-debut<20000&&document.body.classList.contains('lobby'))location.reload()})
+  // Une nouvelle version sert au lancement suivant : jamais de rechargement sous les yeux du joueur.
   sw.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})
  }
  let verrou=null,fin=0

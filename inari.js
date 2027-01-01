@@ -47,11 +47,14 @@ const inari=(()=>{
  const eclat=(x,y)=>{const a=atan2(y-SY,x-SX),d=hypot(x-SX,y-SY);let s=0;for(let i=0;i<rayons.length;i++){const r=rayons[i],q=(a-r.a)/r.l;if(q>-2.4&&q<2.4&&d<r.long)s+=forces[i]*exp(-q*q*1.1)*(1-d/r.long*.55)}return s}
  // ---- Les taches de soleil sur la mousse : allongées dans le sens de la lumière.
  const PLAGES=[[560,300,130,24,7],[735,318,120,26,7],[650,345,190,30,9],[880,430,80,60,7],[330,420,70,60,6],[275,640,60,110,7],[965,620,55,90,7],[330,905,90,60,7],[470,985,120,60,7],[760,975,130,60,9],[905,880,70,70,6],[620,1120,190,50,10],[420,1130,90,50,5],[625,235,110,28,5],[240,210,110,60,6],[960,300,70,16,3]]
- const taches=PLAGES.flatMap(([x,y,l,h,n])=>Array.from({length:n},()=>{const t=sort(0,TAU),q=sqrt(sort()),X=x+l*q*cos(t),Y=y+h*q*sin(t),r=sort(13,40);return {x:X,y:Y,l:r*sort(1.5,2.5),h:r*sort(.72,1),a:atan2(Y-SY,X-SX)*.45+PI*.55+sort(-.1,.1),i:floor(sort(0,3.99)),p:sort(0,20),w:sort(.7,1.5),f:sort(.45,1)}}))
+ const taches=[];for(const [x,y,l,h,n] of PLAGES)for(let i=0,e=0;i<n&&e<60;e++){
+  const t=sort(0,TAU),q=sqrt(sort()),X=x+l*q*cos(t),Y=y+h*q*sin(t),r=sort(13,38);if(taches.some(o=>hypot((o.x-X)*.62,o.y-Y)<(o.r+r)*.80))continue
+  taches.push({x:X,y:Y,r,l:r*sort(1.5,2.4),h:r*sort(.72,1),a:atan2(Y-SY,X-SX)*.45+PI*.55+sort(-.1,.1),i:floor(sort(0,3.99)),p:sort(0,20),w:sort(.7,1.5),f:sort(.5,1)});i++
+ }
  // ---- Les éclats : une feuille, une goutte de rosée accroche le soleil une fraction de seconde.
  const CIMES=[[1120,60,120,70],[1210,150,50,90],[960,24,120,26],[70,70,70,60],[720,30,90,24]]
  const halos=Array.from({length:13},(_,i)=>{const [x,y,l,h]=CIMES[i%3];return {x:x+sort(-l,l),y:y+sort(-h,h)*.8,r:sort(9,25),p:sort(0,20),w:sort(.8,1.7)}})
- let eclats=[],pollens=[],chutes=[],prochaine=entre(14,40)
+ let eclats=[],pollens=[],prochaine=entre(14,40)
  const brumes=Array.from({length:7},(_,i)=>({x:entre(300,1000),y:entre(70,190),r:entre(90,150),o:entre(.05,.09),i:i%3,a:random()*TAU,va:entre(-.03,.03),p:random()*TAU}))
  const vue={g:0,d:1254,h:0,b:1254}
  function regarder(){const z=zone;if(!z)return;vue.g=z.g*K;vue.d=z.d*K;vue.h=z.h*K;vue.b=z.b*K}
@@ -68,17 +71,11 @@ const inari=(()=>{
   for(const s of pollens){s.t+=dt;const u=ventEn(s.x);s.x+=(u*24+5*sin(temps*.55+s.p))*dt;s.y+=(2+5*cos(temps*.47+s.p*2))*dt;if(plateau(s.x,s.y)<3)s.t=s.m}
   pollens=pollens.filter(s=>s.t<s.m)
   for(const b of brumes){const u=ventEn(b.x);b.x+=(4+16*u)*dt;b.a+=b.va*dt;if(b.x>1080){b.x=230;b.r=entre(90,150)}}
-  // De temps en temps, une feuille d'érable se détache et se pose.
-  if((prochaine-=dt)<0){
-   prochaine=entre(28,70);const h=demi(),haut=random()<.45,y=haut?C-h-entre(20,55):C+h+entre(40,190),x=entre(350,900),H=haut?entre(230,320):y-(C+h)-8
-   chutes.push({x,y,d:H,H,v:entre(24,33),p:random()*TAU,a:random()*TAU,va:entre(-1.1,1.1),f:erables[random()*erables.length|0],e:entre(.8,1.05),t:0,m:entre(14,26)})
-  }
-  for(const c of chutes){if(c.d>0){const u=ventEn(c.x);c.d-=c.v*dt*(1+.35*sin(temps*2.2+c.p));c.x+=(u*16+22*cos(temps*2.2+c.p))*dt;c.a+=c.va*dt*(1+u);if(c.d<0)c.d=0}else c.t+=dt}
-  chutes=chutes.filter(c=>c.t<c.m)
+  remuer(dt)
  }
  // ---- Les plantes : des ressorts poussés par le vent.
- const PLI={feuille:.55,fougere:1.2,bouquet:.5,fleur:0,shide:1.1,posee:0}
- const nommees={},pieces=plantesInari.map(([nom,par,sx,sy,sw,sh,e,a0,mi,ax,ay,x,y,genre,k,clair])=>{
+ const PLI={feuille:.55,fougere:1.2,bouquet:.5,fleur:0,shide:1.1}
+ const nommees={},pieces=plantesInari.filter(p=>p[13]!=='posee').map(([nom,par,sx,sy,sw,sh,e,a0,mi,ax,ay,x,y,genre,k,clair])=>{
   const s=mi?-1:1,co=cos(a0),si=sin(a0),lx=(sw/2-ax)*e*s,ly=(sh/2-ay)*e,dx=lx*co-ly*si,dy=lx*si+ly*co,d=hypot(dx,dy)||1,long=2*d
   const W={feuille:3.3+60/(20+long)+random(),fougere:2.3+60/(40+long)+.5*random(),bouquet:2.5+.3*random(),fleur:4.6+random(),shide:2.7+.5*random(),posee:3}[genre]
   const F={feuille:.115,fougere:.085,bouquet:.055,fleur:.10,shide:.17,posee:.05}[genre]*k
@@ -91,10 +88,39 @@ const inari=(()=>{
   let bras=borne((-dy+.35*dx)/d*1.4,-1,1);if(abs(bras)<.4)bras=bras<0?-.4:.4
   return nommees[nom]={par:nommees[par]||null,x,y,genre,W,F,bras,pli:PLI[genre],long:L,r:L+8,m,a:0,v:0,e:random()*TAU,cx:x+dx,cy:y+dy,clair,t:[200,200,200,255]}
  })
- const erables=plantesInari.filter(p=>p[13]==='posee')
+ // ---- Les feuilles d'érable : légères, posées seulement. Chacune résiste jusqu'à une certaine force de vent,
+ // puis elle tremble, glisse, se soulève, tournoie et se repose plus loin. Celles qui sortent sont remplacées par d'autres qui tombent.
+ const modeles=plantesInari.filter(p=>p[13]==='posee')
+ const erable=(f,x,y,h)=>({f,x,y,x0:x,y0:y,h,vx:0,vy:0,vh:0,a:f[7],a0:f[7],va:entre(-.8,.8),p:random()*TAU,e:entre(.85,1.1),s:entre(.17,.40),o:h?0:1,t:0,libre:!h})
+ let erables=modeles.map(f=>erable(f,f[11],f[12],0))
+ function tomber(){
+  const h=demi(),cas=random();let x,y,H
+  if(cas<.45){x=entre(330,930);y=C-h-entre(22,60);H=entre(230,330)}else if(cas<.8){x=entre(300,930);y=C+h+entre(45,200);H=y-(C+h)-8}else{x=random()<.5?entre(200,C-h-30):entre(C+h+30,1120);y=entre(380,900);H=entre(260,380)}
+  erables.push(erable(modeles[random()*modeles.length|0],x,y,H))
+ }
+ function remuer(dt){
+  if((prochaine-=dt)<0){prochaine=erables.length<9?entre(5,14):entre(26,60);if(erables.length<15)tomber()}
+  const H=demi()
+  for(const f of erables){
+   const u=ventEn(f.x),q=max(0,u-f.s);f.t+=dt;if(f.o<1)f.o=min(1,f.o+dt*1.2)
+   if(f.h>0){
+    f.vx+=(u*150+20*cos(f.t*2.2+f.p)-f.vx*1.5)*dt;f.vy+=(5*sin(f.t*1.3+f.p)-f.vy)*dt
+    f.vh+=(-30-9*sin(f.t*2.2+f.p)-f.vh)*min(1,dt*1.9);f.h+=f.vh*dt;f.va+=((f.vx*.045+1.1*sin(f.t*1.7+f.p))-f.va)*dt*1.6
+    if(f.h<=0){f.h=0;f.vh=0;f.vx*=.35;f.va*=.2;f.libre=true}
+   }else{
+    // Au sol : le vent doit d'abord la décoller
+    f.vx+=(q*210-f.vx*(q>0?1.7:5))*dt;f.vy+=(q*46*sin(f.t*1.1+f.p)-f.vy*3)*dt;f.va+=(f.vx*.03*(f.p>PI?1:-1)-f.va*4)*dt
+    if(q>.03&&random()<dt*(1.1+9*q)){f.h=.1;f.vh=entre(26,46)+95*q;f.vx+=entre(12,34)+80*q;f.va+=entre(-3,3)}
+   }
+   f.x+=f.vx*dt;f.y+=f.vy*dt;f.a+=f.va*dt
+   // Elle contourne le plateau, jamais dessous
+   if(f.libre){const m=20,dx=f.x-C,dy=f.y-C;if(abs(dx)<H+m&&abs(dy)<H+m){if(H+m-abs(dx)<H+m-abs(dy)&&dx<0){f.x=C-H-m;f.vx*=.2;f.vy+=(dy<0?-60:60)*dt*(1+6*u)}else f.y+=(C+(dy<0?-1:1)*(H+m)-f.y)*min(1,dt*3)}}
+  }
+  erables=erables.filter(f=>f.x<1300&&f.y<1300&&f.y>-60)
+ }
  function plier(dt){
   for(const p of pieces){
-   const u=ventEn(p.cx),pousse=1-exp(-1.2*max(0,u)),fr=p.W*.5,but=p.genre==='posee'?p.F*max(0,u-.3)*2*sin(temps*5+p.e):p.F*(p.bras*pousse*.95+(.06+.60*u)*(.62*sin(temps*fr+p.e)+.38*sin(temps*fr*1.63+p.e*2.3)))
+   const u=ventEn(p.cx),pousse=1-exp(-1.2*max(0,u)),fr=p.W*.5,but=p.F*(p.bras*pousse*.95+(.06+.60*u)*(.62*sin(temps*fr+p.e)+.38*sin(temps*fr*1.63+p.e*2.3)))
    p.v+=(-p.W*p.W*(p.a-but)-p.W*.42*p.v)*dt;p.a+=p.v*dt
   }
  }
@@ -109,7 +135,7 @@ const inari=(()=>{
   }
  }
  // ---- Le foulard du renard : cousu à la pierre, libre en bas.
- const tissu=(([x,y,w,h,nx,ny,g])=>{const N=g.length,m={N,g,x:[],y:[],uv:new Float32Array(2*N),pos:new Float32Array(2*N),f:[]};for(let n=0,j=0;j<=ny;j++)for(let i=0;i<=nx;i++,n++){m.uv[2*n]=m.x[n]=x+w*i/nx;m.uv[2*n+1]=m.y[n]=y+h*j/ny;if(i<nx&&j<ny)m.f.push(n,n+1,n+nx+2,n+nx+1)}return m})(tissuInari)
+ const tissus=tissuInari.map(([x,y,w,h,nx,ny,g,t])=>{const N=g.length,m={N,g,t,b:[x,y,x+w,y+h],x:[],y:[],uv:new Float32Array(2*N),pos:new Float32Array(2*N),f:[]};for(let n=0,j=0;j<=ny;j++)for(let i=0;i<=nx;i++,n++){m.uv[2*n]=m.x[n]=x+w*i/nx;m.uv[2*n+1]=m.y[n]=y+h*j/ny;if(i<nx&&j<ny)m.f.push(n,n+1,n+nx+2,n+nx+1)}return m})
  function avancer(dt){temps+=dt;souffler(dt);briller(dt);for(let i=0;i<rayons.length;i++)forces[i]=force(rayons[i]);plier(dt);semer(dt)}
  function eclairer(p,fige){
   const S=fige?1:soleil.v,e=min(.85,eclat(p.cx,p.cy))*S,q=p.clair*(.70+.10*S)
@@ -123,6 +149,10 @@ const inari=(()=>{
   else forces=rayons.map(r=>force(r,true))
   const voit=(x0,y0,x1,y1)=>x1>vue.g&&x0<vue.d&&y1>vue.h&&y0<vue.b,la=(x,y,r)=>voit(x-r,y-r,x+r,y+r),P=tex.plantes,S=fige?1:soleil.v
   c.save();c.globalAlpha=1
+  // Ce qui est peint au fond et bouge d'abord, la lumière passe ensuite dessus
+  if(!fige)for(const m of tissus){if(!voit(...m.b))continue
+   for(let k=0;k<m.N;k++){const u=ventEn(m.x[k]),g=m.g[k],x=m.x[k],y=m.y[k];if(m.t){m.pos[2*k]=x+g*(4.5*u+(.5+3.2*u)*sin(temps*2.3+y*.07));m.pos[2*k+1]=y+g*(.3+1.8*u)*sin(temps*1.9+x*.09)}else{m.pos[2*k]=x+g*(2.6*u+(.35+3.4*u)*sin(temps*1.7+x*.11+y*.05));m.pos[2*k+1]=y+g*(.25+2*u)*sin(temps*1.4+x*.06-y*.10)}}
+   c.tissu(fond(),m.f,m.pos,m.uv,1254,1254)}
   // Le soleil déjà posé sur la mousse
   if(tex.lumiere){const k=255*borne(S*(fige?.74:.70+.10*sin(soleil.feuille*.7)+.06*sin(soleil.feuille*1.9)));c.teindre(tex.lumiere,0,0,1254,1254,C,C,1254,1254,0,[k,k,k,0],true)}
   // L'ombre des branches
@@ -134,23 +164,23 @@ const inari=(()=>{
     const t=soleil.feuille*q.w,u=fige?0:ventEn(q.x),b=fige?.6:doux(.5+.42*sin(t+q.p)+.26*sin(t*2.3+q.p*3)),k=255*min(1,S*q.f*b*f),z=1.15+.3*b;if(k<4)continue
     c.teindre(tex.taches,q.i*256,0,256,256,q.x+(4+20*u)*sin(t*.6+q.p),q.y+(2+9*u)*cos(t*.8+q.p),q.l*2*z,q.h*2*z,q.a,[cr*k,cg*k,cb*k,0],true)
    }}
-   c.eclairer(()=>{poser(1,1,.74,.52);poser(.62,1,.58,.40)});poser(.15,1,.62,.16)
+   c.eclairer(()=>{poser(1,1,.74,.50);poser(.9,1,.66,.42)});poser(.15,1,.66,.20)
   }
   // Le sanctuaire : trois petites flammes
   for(const [x,y,r,i] of [[606.5,119,26,0],[645.5,119,26,1],[627,114,34,2]]){if(!la(x,y,r))continue;const k=fige?.85:.80+.12*sin(temps*6.1+i*2)+.10*sin(temps*9.7+i*5)*sin(temps*1.3+i);c.lueur(x,y,r,r*.9,[255,168,60],.42*k);c.lueur(x,y,r*.28,r*.34,[255,232,170],.55*k)}
   if(tex.volutes&&!fige)for(const b of brumes)if(la(b.x,b.y,b.r*1.4))c.teindre(tex.volutes,b.i*256,0,256,256,b.x,b.y,2.6*b.r,1.1*b.r,b.a*.3,[176,214,214,b.o*borne((b.x-230)/120)*borne((1080-b.x)/120)])
-  if(!fige){const m=tissu;if(voit(880,100,1010,200)){for(let k=0;k<m.N;k++){const u=ventEn(m.x[k]),g=m.g[k];m.pos[2*k]=m.x[k]+g*(4.5*u+(.5+3.2*u)*sin(temps*2.3+m.y[k]*.07));m.pos[2*k+1]=m.y[k]+g*(.3+1.8*u)*sin(temps*1.9+m.x[k]*.09)}c.tissu(fond(),m.f,m.pos,m.uv,1254,1254)}}
   if(P)for(const p of pieces){
    if(!la(p.x,p.y,p.r+8))continue
    placer(p,fige);eclairer(p,fige)
-   const s={fougere:[-3,6],bouquet:[-4,8],posee:[-2.5,4.5],shide:[-5,6],feuille:p.clair>.8?[-3,6]:0}[p.genre]
+   const s={fougere:[-3,6],bouquet:[-4,8],shide:[-5,6],feuille:p.clair>.8?[-3,6]:0}[p.genre]
    if(s){c.save();c.translate(s[0],s[1]);c.tissu(P,p.m.f,p.m.pos,p.m.uv,P.width,P.height,OMBRE);c.restore()}
    c.tissu(P,p.m.f,p.m.pos,p.m.uv,P.width,P.height,p.t)
   }
-  if(!fige&&P)for(const f of chutes){
-   const [,,sx,sy,sw,sh,e0]=f.f,e=e0*f.e,vole=min(1,f.d/30),o=(f.d>0?min(1,(f.H-f.d)/26):1-doux((f.t-f.m*.6)/(f.m*.4)))*doux((plateau(f.x,f.y-f.d)+2)/14),w=sw*e*(1-.62*vole*abs(sin(temps*2.6+f.p)));if(o<.02)continue
-   const q=255*min(1,.84+.16*eclat(f.x,f.y-f.d)*S)
-   c.teindre(P,sx,sy,sw,sh,f.x-2-f.d*.25,f.y+4+f.d*.05,w,sh*e,f.a,[0,10,4,o*.4*(1-.6*min(1,f.d/160))]);c.teindre(P,sx,sy,sw,sh,f.x,f.y-f.d,w,sh*e,f.a+.3*vole*sin(temps*2.2+f.p),[q,q,q,o])
+  if(P)for(const f of fige?modeles.map(q=>({f:q,x:q[11],y:q[12],h:0,a:q[7],e:1,o:1,t:0,p:0})):erables){
+   const [,,sx,sy,sw,sh,e0]=f.f,e=e0*f.e,u=fige?0:ventEn(f.x),vole=min(1,f.h/22),o=f.o*(f.h>0&&!f.libre?doux((plateau(f.x,f.y-f.h)+2)/14):1);if(o<.02||!la(f.x,f.y-f.h,50))continue
+   // Posée, elle frissonne ; en l'air, elle montre tour à tour sa face et sa tranche
+   const fr=fige||f.h?0:(.02+.30*u)*sin(temps*6.5+f.p),w=sw*e*(1-.62*vole*abs(sin(f.t*2.6+f.p))-.10*abs(fr)*4*(1-vole)),q=min(1,.80+.20*eclat(f.x,f.y-f.h)*S),b=f.a+fr+.3*vole*sin(f.t*2.2+f.p)
+   c.teindre(P,sx,sy,sw,sh,f.x-2.5-f.h*.22,f.y+4.5+f.h*.05,w,sh*e,b,[0,10,4,o*.42*(1-.65*min(1,f.h/140))]);c.teindre(P,sx,sy,sw,sh,f.x,f.y-f.h,w,sh*e,b,[255*q,250*q,240*q,o])
   }
   // Les rayons, par-dessus tout : l'air lui-même s'éclaire
   c.lueur(1254,-20,620,470,[255,196,104],.17*S);c.lueur(1262,-30,200,160,[255,226,170],.13*S)
@@ -167,5 +197,5 @@ const inari=(()=>{
   c.globalAlpha=1;c.restore()
  }
  const BRANCHES=[[1010,190,420,2.75,.34,.75],[1000,1010,400,-1.5,.32,.83],[250,1080,380,.25,.28,.92],[300,330,330,.45,.28,.9]]
- return {vent,soleil,pieces,charger,liberer,oublier,peindre,avancer,rafale(p=.6){vent.duree=6;vent.reste=6;vent.pic=p;vent.dans=20},nuage(v=.4,d=6){soleil.but=v;soleil.dans=d},feuille(){prochaine=0},get etat(){return {vent:vent.v,soleil:soleil.v,eclats:eclats.length,pollens:pollens.length,chutes:chutes.length,pieces:pieces.length}},get pret(){return !!tex}}
+ return {vent,soleil,pieces,charger,liberer,oublier,peindre,avancer,rafale(p=.6){vent.duree=6;vent.reste=6;vent.pic=p;vent.dans=20},nuage(v=.4,d=6){soleil.but=v;soleil.dans=d},feuille(){prochaine=0},get erables(){return erables},get etat(){return {vent:vent.v,soleil:soleil.v,eclats:eclats.length,pollens:pollens.length,feuilles:erables.length,envol:erables.filter(f=>f.h>0&&f.libre).length,pieces:pieces.length}},get pret(){return !!tex}}
 })()

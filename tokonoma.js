@@ -77,18 +77,21 @@ const tokonoma=(()=>{
    if(n!==rang&&!occupe&&!vol){rang=n;nommer(true);peindre()}
   },{passive:true})
   q('#tkInfo .tkRouge').onclick=()=>{
-   const g=jardins()[rang]
-   if(g.key===catalog.garden().key)return jouer()
-   catalog.select(g,catalog.frame());retenir();nommer()
+   lancer()
   }
   q('#tkFiche .tkRouge').onclick=()=>{
-   if(plateau.key===catalog.frame().key)return jouer()
-   catalog.select(catalog.garden(),plateau);retenir();fiche();petits()
+   lancer()
   }
   q('#tkRetour').onclick=sortir
   q('#tkJouer').onclick=()=>{retenir();jouer()}
   q('#tkGrille').onclick=()=>{const nu=document.body.classList.toggle('bare');q('#tkGrille').setAttribute('aria-pressed',String(!nu))}
   q('#tkEntier').onclick=()=>syncCamera.entier()
+ }
+ // Un toucher suffit : le décor et le plateau qu'on regarde, et la partie commence.
+ function lancer(){
+  if(occupe||vol)return
+  if(carte){rang=rouleaux.cible;rouleaux.caler(rang)}
+  catalog.select(jardins()[rang],plateau||catalog.frame());retenir();jouer()
  }
  // Le choix est enregistré tout de suite ; la partie, elle, n'est jamais touchée.
  function retenir(){choisi=[catalog.garden(),catalog.frame()];save();buzz(6)}
@@ -99,14 +102,14 @@ const tokonoma=(()=>{
    if(tt.dataset.cle!==cle){tt.dataset.cle=cle;jardins().forEach((g,i)=>tt.children[i].innerHTML=nom('gardens',g,coche(g.key===ici,6)))}
    ;[...tt.children].forEach((x,i)=>x.classList.toggle('vu',i===rang))
    q('#tkPoints>i').style.transform='translateX('+rang*24+'px)'
-   const b=info.querySelector('.tkRouge'),m=mot(actuel?4:3);if(b.textContent!==m)b.textContent=m
+   const b=info.querySelector('.tkRouge'),m=mot(4);if(b.textContent!==m)b.textContent=m
    const p=info.querySelector('p');if(p.textContent!==mot(2))p.textContent=mot(2)
    if(!anime)lire()
    return
   }
   info.querySelector('h2').innerHTML=nom('gardens',g,coche(actuel,6))
   info.querySelector('p').textContent=mot(2)
-  const b=info.querySelector('.tkRouge');b.textContent=mot(actuel?4:3)
+  const b=info.querySelector('.tkRouge');b.textContent=mot(4)
   root.querySelectorAll('#tkPoints button').forEach((p,i)=>i===rang?p.setAttribute('aria-current','true'):p.removeAttribute('aria-current'))
   root.querySelectorAll('.tkRouleau').forEach((r,i)=>r.tabIndex=i===rang?0:-1)
   if(anime&&!reduced())info.querySelector('h2').animate([{opacity:.35},{opacity:1}],{duration:160,easing:'ease-out'})
@@ -136,7 +139,7 @@ const tokonoma=(()=>{
  // Sur l'accueil, une fois l'ouverture finie, les rouleaux se préparent un par un.
  setTimeout(function avance(){
   if(rouleaux.complet)return
-  if(root.hidden&&document.body.classList.contains('lobby')&&!el('opening')&&!document.hidden){
+  if(root.hidden&&document.body.classList.contains('accueil')&&!el('opening')&&!document.hidden){
    decrire();if(!rouleaux.pret())return
    const l=jardins();rouleaux.etat.rang=Math.max(0,l.findIndex(g=>g.key===catalog.garden().key));rouleaux.charger();return
   }
@@ -184,7 +187,7 @@ const tokonoma=(()=>{
   q('#tkDecors').hidden=!!n;q('#tkPlateaux').hidden=!n
   root.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.o===n)))
   if(n){
-   plateau=catalog.frame();serie=plateau.serie||'jardin';series_()
+   plateau??=catalog.frame();serie=plateau.serie||'jardin';series_()
   }else{nommer();mesurer()}
   const s=q(n?'#tkPlateaux':'#tkDecors');if(!reduced())s.animate([{opacity:0},{opacity:1}],{duration:260})
  }
@@ -211,7 +214,7 @@ const tokonoma=(()=>{
  function fiche(){
   const f=q('#tkFiche'),actuel=plateau.key===catalog.frame().key
   f.querySelector('h2').innerHTML=nom('frames',plateau,coche(actuel,7));f.querySelector('p').textContent=catalog.text(plateau.sens)||''
-  f.querySelector('.tkRouge').textContent=mot(actuel?4:3)
+  f.querySelector('.tkRouge').textContent=mot(4)
  }
  function petits(doux){
   const l=q('#tkRangee');let vu
@@ -256,7 +259,7 @@ const tokonoma=(()=>{
   await vol.fini
   if(demi){occupe=false;return sortir()}
   // Rien de lourd pendant le mouvement : le jardin ne se charge qu'une fois le rouleau arrivé.
-  avant=[catalog.garden(),catalog.frame()];catalog.select(g,avant[1])
+  avant=[catalog.garden(),catalog.frame()];catalog.select(g,plateau||avant[1])
   visite=true;viewing=true;world.style.opacity='0'
   document.body.classList.add('overview','bare');el('overlay').hidden=true
   await pause();syncCamera.poser()
@@ -319,17 +322,19 @@ const tokonoma=(()=>{
  function jouer(){
   if(occupe)return
   const vivant=visite,p=prev
-  if(p===home&&!playable(db.normal)){if(vivant){quitter();stopGardenMotion()}save();partir(()=>{home();choose(home)});return}
-  if(p===home){game=db.normal;db.slot='normal'}
+  if(p===home&&!playable(db.normal)&&!db.normal){if(vivant){quitter();stopGardenMotion()}save();partir(()=>{home();choose(home)});return}
+  // Grille finie : on repart sur une nouvelle, au même niveau.
+  const neuve=p===home&&!playable(db.normal)
+  if(p===home&&!neuve){game=db.normal;db.slot='normal'}
   if(vivant)quitter()
-  save();partir(resume,true,vivant)
+  save();partir(neuve?()=>start(db.normal.l):resume,!neuve||vivant,vivant)
  }
  function ouvrir(p){
   if(!root.hidden){root.getAnimations().forEach(a=>a.cancel());ranger()}
-  prev=p
+  prev=p;plateau=null
   dialog(msg(61),fermer)
   // Le menu animé et le jardin se reposent pendant que l'alcôve est ouverte.
-  document.body.classList.remove('lobby','quiet');stopGardenMotion();el('overlay').inert=true
+  document.body.classList.remove('accueil','quiet');stopGardenMotion();el('overlay').inert=true
   rang=Math.max(0,jardins().findIndex(g=>g.key===catalog.garden().key));onglet=0;visite=occupe=false
   construire();root.hidden=false
   root.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.o==='0')))

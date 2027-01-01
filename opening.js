@@ -90,13 +90,13 @@ const tiles=ids.slice(0,9).map(i=>{
 })
 let timer,raf,prev=0,t=0,animations=[],cache=!reduced(),panelVu=false
 function reveal(){
- if(!cls.contains('lobby')||!$('article .brand')||reduced())return
+ if(!cls.contains('accueil')||!$('article .brand')||reduced())return
  $('article').querySelectorAll('button').forEach((a,i)=>a.animate([{opacity:0,transform:'translateY(-13px)'},{opacity:1,transform:'translateY(2px)',offset:.75},{transform:'none'}],{duration:420,delay:i*68,fill:'backwards',easing:'ease-out'}))
 }
 function wake(){
  clearTimeout(timer);cls.remove('quiet')
- if(!panel.isConnected&&cls.contains('lobby')&&$('article .brand')&&!reduced())
- timer=setTimeout(()=>{if(cls.contains('lobby')&&$('article .brand')&&!reduced()&&!$('article :focus-visible'))cls.add('quiet')},16500)
+ if(!panel.isConnected&&cls.contains('accueil')&&$('article .brand')&&!reduced())
+ timer=setTimeout(()=>{if(cls.contains('accueil')&&$('article .brand')&&!reduced()&&!$('article :focus-visible'))cls.add('quiet')},16500)
 }
 function finish(){
  if(!panel.isConnected)return
@@ -115,7 +115,7 @@ panel.onclick=finish
 document.addEventListener('keydown',e=>{if(panel.isConnected&&['Enter','Escape',' '].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();finish()}else wake()},true)
 document.addEventListener('pointerdown',()=>{if(!cls.contains('quiet'))wake()},true)
 document.addEventListener('click',e=>{if(cls.contains('quiet')){e.preventDefault();e.stopImmediatePropagation();wake()}},true)
-overlay.addEventListener('click',e=>{if(cls.contains('lobby')&&$('article .brand')&&e.target.closest('button')){buzz(6);soundscape.wood()}},true)
+overlay.addEventListener('click',e=>{if(cls.contains('accueil')&&$('article .brand')&&e.target.closest('button')){buzz(6);soundscape.wood()}},true)
 let photo,extra=0
 const airFin=HD?2:1
 function layoutSky(){
@@ -140,7 +140,7 @@ function sky(){
   const next=new Image()
   next.onload=()=>{
    const bg=el('panorama')
-   if(old&&cls.contains('lobby')&&!reduced()){
+   if(old&&cls.contains('accueil')&&!reduced()){
     el('outgoing')?.remove()
     const copy=bg.cloneNode()
     copy.getContext('2d').drawImage(bg,0,0)
@@ -152,7 +152,7 @@ function sky(){
   body.dataset.sky=mode
   next.src=asset(mode+'.webp')
  }
- if(cls.contains('lobby'))soundscape.sync()
+ if(cls.contains('accueil'))soundscape.sync()
 }
 sky();setInterval(sky,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sky()})
 const c=el('air'),g=toile||c.getContext('2d')
@@ -332,7 +332,7 @@ function glow(x,y,r,a){
 }
 const route=bassin.path([[117,577],[153,561],[194,574],[186,596],[151,602],[114,599]])
 function draw(ms){
- if(!cls.contains('lobby')||document.hidden)return
+ if(!cls.contains('accueil')||document.hidden)return
  if(!reduced())raf=requestAnimationFrame(draw)
  // Sous l'écran du studio, le menu attend : rien n'est dessiné pour rien.
  if(cache&&!chauffe)return
@@ -380,10 +380,10 @@ function draw(ms){
 }
 function refresh(){
  cancelAnimationFrame(raf)
- if(cls.contains('lobby'))draw(performance.now()+40)
+ if(cls.contains('accueil'))draw(performance.now()+40)
  wake()
 }
-new MutationObserver(records=>{if(records.some(r=>['lobby','still'].some(k=>r.oldValue?.split(' ').includes(k)!==cls.contains(k))))refresh()}).observe(body,{attributeFilter:['class'],attributeOldValue:true})
+new MutationObserver(records=>{if(records.some(r=>['accueil','still'].some(k=>r.oldValue?.split(' ').includes(k)!==cls.contains(k))))refresh()}).observe(body,{attributeFilter:['class'],attributeOldValue:true})
 new MutationObserver(()=>{wake();if(!panel.isConnected)reveal()}).observe($('article'),{childList:true})
 document.addEventListener('visibilitychange',refresh)
 refresh()

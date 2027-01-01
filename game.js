@@ -61,8 +61,8 @@ function start(l,daily=false,index){
  resume()
 }
 function resume(){
- const fromMenu=document.body.classList.contains("lobby")
- document.getElementById('overlay').inert=false;document.body.classList.remove('lobby')
+ const fromMenu=document.body.classList.contains("accueil")
+ document.getElementById('overlay').inert=false;document.body.classList.remove('accueil')
  document.getElementById('overlay').inert=false;document.body.classList.remove('reveal','bare');el('overlay').hidden=true;el('world').inert=false;$('main').inert=false;screen=''
  if(!game||game.won)return home()
  
@@ -327,14 +327,14 @@ function retourAndroid(){
   // En pause, la partie est déjà enregistrée : retour mène à l'accueil. La croix et « Reprendre » relancent.
   else if(back===resume)home()
   else if(back)back()
-  else if(document.body.classList.contains('lobby'))return true
+  else if(document.body.classList.contains('accueil'))return true
   else home()
  }catch{home()}
  return false
 }
 function home(){
  stopGardenMotion()
- document.body.classList.add('lobby')
+ document.body.classList.add('accueil')
  document.getElementById('overlay').inert=false;document.body.classList.remove('reveal','bare')
  dialog('',null)
  soundscape.sync()
@@ -397,7 +397,7 @@ function win(){
   ],{duration:700,delay:((i/9|0)+i%9)*55}))
  }
  const finished=game
- const active=()=>game===finished&&!document.body.matches('.lobby,.training')
+ const active=()=>game===finished&&!document.body.matches('.accueil,.training')
  const tap=document.createElement('button')
  tap.id='showResult';tap.ariaLabel=msg(65)
  let timer,reveal

@@ -223,7 +223,7 @@ function fenetre(mode){
  return [400-x*k,400+(innerWidth-x)*k,400-y*k,400+(innerHeight-y)*k]
 }
 function cadrer(ms){
- const body=document.body,mode=body.matches('.lobby.salon')?'salon':body.matches('.reveal')?'reveal':body.matches('.overview')?'overview':'jeu'
+ const body=document.body,mode=body.matches('.accueil.salon')?'salon':body.matches('.reveal')?'reveal':body.matches('.overview')?'overview':'jeu'
  const direct=mode==='overview'&&world.classList.contains('camera-direct'),glisse=ms<syncCamera.libre()
  const v=fenetre(mode).map(n=>Math.max(0,Math.min(800,n))),avant=vuePrec||v
  // Pendant une transition, la zone couvre à la fois le départ et l'arrivée.
@@ -289,7 +289,7 @@ let ouverture=true
 // Grand écran : l'accueil se passe dans le jardin lui-même (classe « salon »). Sur téléphone, rien de tout cela n'existe.
 const mesurerSalon=()=>document.body.classList.toggle('salon',!!peinture&&Math.min(innerWidth,innerHeight)>=600)
 mesurerSalon();addEventListener('resize',()=>{const a=document.body.classList.contains('salon');mesurerSalon();if(a!==document.body.classList.contains('salon'))applyGarden()})
-const horsJeu=()=>document.body.matches('.training,.lobby:not(.salon)')
+const horsJeu=()=>document.body.matches('.training,.accueil:not(.salon)')
 function applyGarden(){
  if(document.body.classList.contains('salon'))document.body.style.setProperty('--accueil','url("'+new URL(catalogAsset('rouleau_'+catalog.garden().asset+'.webp'),document.baseURI)+'")')
  if(ouverture){size();document.body.classList.toggle('still',reduced());return}
@@ -378,7 +378,7 @@ home()
   avant=t
   if(t-prec<1000)return
   const duree=t-prec,tri=temps.slice().sort((a,b)=>a-b),carte=peinture&&peinture.nom()
-  boite.textContent=['V141 '+Math.round(1000*temps.length/duree)+' images/s','jardin : '+Math.round(1000*vu.paint/duree)+'/s','pire image : '+Math.round(tri[tri.length-1]||0)+' ms',(peinture?'GPU : '+carte:'sans carte graphique'),'toile '+sol.width+'x'+sol.height+'  finesse '+finesse,'ecran '+innerWidth+'x'+innerHeight+' x'+devicePixelRatio.toFixed(2)+'  mem '+(navigator.deviceMemory||'?')].join('\n')
+  boite.textContent=['V142 '+Math.round(1000*temps.length/duree)+' images/s','jardin : '+Math.round(1000*vu.paint/duree)+'/s','pire image : '+Math.round(tri[tri.length-1]||0)+' ms',(peinture?'GPU : '+carte:'sans carte graphique'),'toile '+sol.width+'x'+sol.height+'  finesse '+finesse,'ecran '+innerWidth+'x'+innerHeight+' x'+devicePixelRatio.toFixed(2)+'  mem '+(navigator.deviceMemory||'?')].join('\n')
   temps=[];vu.paint=0;prec=t
  }
  addEventListener('touchstart',e=>{

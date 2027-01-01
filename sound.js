@@ -131,7 +131,7 @@ const soundscape=(()=>{
  // L'alcôve où l'on choisit son décor et son plateau a sa propre musique : quelques notes de koto.
  const alcove=()=>{const a=el('tokonoma');return !!a&&!a.hidden&&!el('overlay').hidden}
  // Le son appartient au jardin : on l'entend en jouant, en le visitant ou au dojo. Dans les menus, il se tait.
- const jardin=()=>{const c=document.body.classList;return c.contains('training')||c.contains('reveal')||!c.contains('lobby')&&el('overlay').hidden}
+ const jardin=()=>{const c=document.body.classList;return c.contains('training')||c.contains('reveal')||!c.contains('accueil')&&el('overlay').hidden}
  function taire(){
   const s=active;if(!s||s.muet)return
   s.muet=setTimeout(()=>{if(active===s)stop()},30000)

@@ -193,7 +193,7 @@ void main(){
   aller(i,sec){if(sec||!G||!gl||gl.isContextLost()){ressort=null;cible=borne(i);if(G){pos=cible*G.l;e.rang=cible;vivre()}}else lancer(i)},
   caler(i){cible=i;e.rang=i;ressort=doigt=null;pos=G?i*G.l:0},
   // Un glissement ne compte pas comme un toucher.
-  get touche(){return performance.now()-glisse>350&&!ressort},get cible(){return cible},get cran(){return cran},get pos(){return G?pos/G.l:0},
+  get touche(){return performance.now()-glisse>120},get cible(){return cible},get cran(){return cran},get pos(){return G?pos/G.l:0},
   figer(k,v){anims.get(k)?.ok();anims.delete(k);e[k]=v;vivre()},
   get complet(){return vues.length>0&&vues.every(v=>v.grand)},get images(){return vues.map(v=>v.grand?2:v.petit?1:0).join('')}}
 })()

@@ -1,4 +1,4 @@
-@media(min-height:551px){.lobby #overlay:has(.brand) article{padding-bottom:0}}
+@media(min-height:551px){.accueil #overlay:has(.brand) article{padding-bottom:0}}
 .training #overlay,.training #world,.training main,.training #tip{visibility:hidden!important}
 #dojo{position:fixed;inset:0;z-index:90;isolation:isolate;overflow:hidden;background:#60472c;color:#392516;--dw:min(94vw,51vh,580px)}
 .room{position:absolute;inset:0;z-index:-1;background:var(--room) center/cover no-repeat;transition:filter 2s}

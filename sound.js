@@ -1,6 +1,6 @@
 // Un seul jardin décodé. Les deux couches partagent le même tampon PCM.
 const soundscape=(()=>{
- const kits={printemps:['goutte',6],crepuscule:['goutte',6],automne:['pas_feuilles',8],zen:['pas_gravier',8],neige:['pas_neige',6],pluie:['goutte',6],menu:['clochette',0]}
+ const kits={printemps:['goutte',6],crepuscule:['goutte',6],automne:['pas_feuilles',8],zen:['pas_gravier',8],neige:['pas_neige',6],pluie:['goutte',6],menu:['clochette',0],onsen:['goutte',0]}
  const random=(a,b)=>a+(b-a)*Math.random(),previous={}
  let audio=null,active=null,unlocked=false,away=false
  function choose(key,n){

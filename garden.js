@@ -374,7 +374,7 @@ home()
   avant=t
   if(t-prec<1000)return
   const duree=t-prec,tri=temps.slice().sort((a,b)=>a-b),carte=peinture&&peinture.nom()
-  boite.textContent=['V137 '+Math.round(1000*temps.length/duree)+' images/s','jardin : '+Math.round(1000*vu.paint/duree)+'/s','pire image : '+Math.round(tri[tri.length-1]||0)+' ms',(peinture?'GPU : '+carte:'sans carte graphique'),'toile '+sol.width+'x'+sol.height+'  finesse '+finesse,'ecran '+innerWidth+'x'+innerHeight+' x'+devicePixelRatio.toFixed(2)+'  mem '+(navigator.deviceMemory||'?')].join('\n')
+  boite.textContent=['V138 '+Math.round(1000*temps.length/duree)+' images/s','jardin : '+Math.round(1000*vu.paint/duree)+'/s','pire image : '+Math.round(tri[tri.length-1]||0)+' ms',(peinture?'GPU : '+carte:'sans carte graphique'),'toile '+sol.width+'x'+sol.height+'  finesse '+finesse,'ecran '+innerWidth+'x'+innerHeight+' x'+devicePixelRatio.toFixed(2)+'  mem '+(navigator.deviceMemory||'?')].join('\n')
   temps=[];vu.paint=0;prec=t
  }
  addEventListener('touchstart',e=>{

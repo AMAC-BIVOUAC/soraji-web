@@ -1,0 +1,16 @@
+/* Le jardin reste plein écran même aux limites du déplacement. */
+body:before{display:none}
+.overview #world,.reveal #world{
+ transform:translate(calc(-50% + 50vw - var(--cx) + var(--pan-x,0px)),calc(-50% + 50vh - var(--cy) + var(--pan-y,0px))) scale(var(--garden-scale,1))
+}
+.overview #wood,.reveal #wood{transform:translate(-50%,-50%) scale(min(1,var(--fit)))}
+#world{touch-action:none;transition-duration:.68s}
+#wood{transition-duration:.36s,.68s}
+#garden-touch{display:none;position:fixed;inset:0;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.overview #garden-touch{display:block}
+.overview #garden-touch:active{cursor:grabbing}
+.reveal #world.camera-direct,#world.camera-direct{transition:none}
+#viewbar{max-width:96vw}
+@media (max-width:360px){#viewbar{gap:7px}#viewbar button{padding:0 12px}}
+
+.overview #world{will-change:transform}

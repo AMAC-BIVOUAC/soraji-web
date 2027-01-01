@@ -1,0 +1,124 @@
+#tokonoma{position:fixed;inset:0;z-index:40;overflow:hidden;color:#2b211b;--rouge:#9a3024;--encre2:#5b4535;user-select:none;-webkit-user-select:none;font-family:system-ui,sans-serif}
+#tokonoma[hidden],#tokonoma [hidden]{display:none!important}
+#tokonoma button{background:none;border:0;box-shadow:none;border-radius:0;color:inherit;min-height:0;min-width:0;margin:0;padding:0;font:inherit;-webkit-tap-highlight-color:transparent}
+#tokonoma button:focus-visible{outline:3px solid #2b211b;outline-offset:3px}
+#tokonoma h2,#tokonoma p{margin:0;padding:0;border:0;background:none;text-shadow:none}
+#tokonoma h2{font-family:Georgia,'Noto Serif',serif;font-weight:400;font-size:32px;line-height:1.1;color:inherit;letter-spacing:0;text-transform:none}
+#tokonoma h2 b{font-weight:600}
+#tokonoma h2 span{font:400 16px/1.3 system-ui,sans-serif;color:var(--encre2)}
+#tokonoma svg{width:22px;height:22px;display:block}
+#tkMur{position:absolute;inset:0;background:radial-gradient(95% 55% at 60% 30%,#f7ead0,#e6d2ab 60%,#c3a677)}
+#tkOmbre{position:absolute;right:-14vmin;top:-8%;height:88%;aspect-ratio:.62;background:var(--ombre) right top/contain no-repeat;opacity:.15;transform-origin:85% 0;animation:tkBambou 11s ease-in-out infinite alternate}
+@keyframes tkBambou{from{transform:rotate(-1.6deg)}45%{transform:rotate(.5deg) translateX(-5px)}to{transform:rotate(1.7deg) translateX(3px)}}
+#tkHaut{position:absolute;z-index:3;left:24px;right:14px;top:max(20px,calc(env(safe-area-inset-top) + 10px));height:46px;display:flex;justify-content:space-between;align-items:center}
+#tkHaut>div{display:flex;gap:22px}
+#tokonoma [role=tab]{height:46px;font:600 20px/1 Georgia,'Noto Serif',serif;color:#6e5337;position:relative}
+#tokonoma [role=tab]:after{content:"";position:absolute;left:0;right:0;bottom:4px;height:3px;border-radius:2px;background:var(--rouge);transform:scaleX(0);transition:transform .28s}
+#tokonoma [role=tab][aria-selected=true]{color:#2b211b}#tokonoma [role=tab][aria-selected=true]:after{transform:none}
+#tokonoma #tkFermer{width:48px;height:48px;display:grid;place-items:center}
+#tkDecors,#tkPlateaux{position:absolute;inset:0;display:flex;flex-direction:column;padding:calc(max(20px,env(safe-area-inset-top) + 10px) + 50px) 0 max(16px,env(safe-area-inset-bottom))}
+#tkPiste{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+#tkPiste::-webkit-scrollbar,#tkRangee::-webkit-scrollbar{display:none}
+.tkPage{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;justify-content:center;align-items:flex-start;padding-top:calc(50px + var(--air))}
+#tokonoma .tkRouleau{position:relative;display:block;flex:none;width:calc(var(--P) + 28px);height:calc(var(--T) + var(--P) + var(--B) + 25px);cursor:pointer;transition:none;transform:none;will-change:transform}
+.tkToile{position:absolute;inset:0;display:block}
+.tkToile>*{max-width:none;position:absolute;display:block}
+.tkMonture{inset:9px 0 0;height:calc(var(--T) + var(--P) + var(--B));box-shadow:-11px 15px 24px #2a130659,-3px 4px 6px #2a130638}
+/* Quatre bandes d'étoffe : le milieu reste ouvert, pour laisser voir le jardin vivant. */
+.tkMonture>i{position:absolute;background:var(--ombrage,linear-gradient(#0000,#0000)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 97'%3E%3Cpath d='M28 0V97M0 16L56 81M56 16L0 81M0 48.5H56M0 16V81M56 16V81M28 0L0 16M28 0L56 16M28 97L0 81M28 97L56 81M28 0L0 48.5L28 97L56 48.5Z' fill='none' stroke='%23d8bf86' stroke-opacity='.34' stroke-width='1.6'/%3E%3C/svg%3E") 0 0/28px 48.5px,var(--etoffe)}
+.tkMonture>i:nth-child(1),.tkMonture>i:nth-child(2){left:0;right:0;--ombrage:linear-gradient(90deg,#0003,#0000 7%,#ffffff12 40%,#0000 90%,#0003)}
+.tkMonture>i:nth-child(1){top:0;height:var(--T)}.tkMonture>i:nth-child(2){bottom:0;height:var(--B);background-position:0 0,0 calc(-1*(var(--T) + var(--P))),0 0}
+.tkMonture>i:nth-child(3),.tkMonture>i:nth-child(4){top:var(--T);height:var(--P);width:14px}
+.tkMonture>i:nth-child(3){left:0;background-position:0 0,0 calc(-1*var(--T)),0 0;--ombrage:linear-gradient(90deg,#0003,#0000)}
+.tkMonture>i:nth-child(4){right:0;background-position:0 0,calc(-14px - var(--P)) calc(-1*var(--T)),0 0;--ombrage:linear-gradient(270deg,#0003,#0000)}
+.tkFil{left:0;top:-33px;width:100%!important;height:43px!important}
+.tkClou{left:calc(50% - 4.5px);top:-35px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8b5a36,#3a1f0f)}
+.tkBarre{left:-5px;right:-5px;top:0;height:9px;border-radius:4px;background:linear-gradient(#7d5030,#2f1a0d);box-shadow:-4px 5px 6px #2a130640}
+.tkLisere{box-sizing:border-box;left:10px;top:calc(5px + var(--T));width:calc(var(--P) + 8px);height:calc(var(--P) + 8px);border:4px solid #cdb277;box-shadow:inset 0 0 0 1px #4a331a80}
+.tkLisere:before,.tkLisere:after{content:"";position:absolute;left:-4px;right:-4px;height:min(9px,calc(var(--T)*.24));background:linear-gradient(#c9a765,#ead6a0 50%,#b48f4f);box-shadow:0 0 0 1px #4a331a40}
+.tkLisere:before{bottom:calc(100% + 4px)}.tkLisere:after{top:calc(100% + 4px)}
+.tkPeinture{left:14px;top:calc(9px + var(--T));width:var(--P);height:var(--P);background:#d9c39a center/100% 100%;overflow:hidden}
+.tkPeinture img{display:block;width:100%;height:100%;max-width:none}
+.tkPoids{display:block;position:absolute;left:-12px;right:-12px;bottom:0;height:16px;border-radius:9px;background:linear-gradient(#fff3,#0000 35%,#0005),linear-gradient(90deg,#15100d 9px,#7a4c2b 9px,#5a341c calc(100% - 9px),#15100d calc(100% - 9px));box-shadow:-7px 10px 12px #2a130652}
+.tkPlateau{position:relative;aspect-ratio:1}
+.tkPlateau canvas{display:block;width:100%;height:100%}
+#tokonoma .tkLignes,#wood>.tkLignes{position:absolute;inset:4.955%;width:90.09%;height:90.09%}
+.tkLignes path{vector-effect:non-scaling-stroke}
+#tkInfo{flex:none;text-align:center;padding:10px 20px 0;display:flex;flex-direction:column;align-items:center}
+#tkInfo h2 span{display:inline-block}#tkInfo h2 b{display:block}
+.tkCoche{display:inline-block;color:var(--rouge);margin-left:6px;vertical-align:-3px}#tokonoma .tkCoche svg{width:18px;height:18px}
+#tokonoma #tkInfo p{font-size:14.5px;line-height:1.35;color:#5f4730;margin:9px 0 12px;display:flex;align-items:center;gap:6px}
+#tokonoma .tkRouge{height:48px;min-width:132px;padding:0 28px;border-radius:24px;background:var(--rouge);color:#fff6e6;font:600 16px/1 system-ui,sans-serif;box-shadow:inset 0 1px 0 #ffffff2e,0 5px 12px #4a150f44;white-space:nowrap;flex:none}
+#tkPoints{display:flex;margin-top:8px}
+#tokonoma #tkPoints button{width:24px;height:30px;display:grid;place-items:center}
+#tkPoints button:before{content:"";width:8px;height:8px;border-radius:4px;background:#8f7046;transition:width .28s,background .28s}
+#tkPoints button[aria-current]:before{width:22px;background:var(--rouge)}
+/* L'étagère */
+#tkSeries{flex:none;display:flex;justify-content:space-between;padding:6px 34px 0}
+#tokonoma #tkSeries button{display:block;text-align:center;color:#6e5337;padding:4px 2px 9px;min-width:64px;position:relative}
+#tkSeries b{display:block;font:600 21px/1.2 Georgia,'Noto Serif',serif}#tokonoma #tkSeries small{display:block;font:400 14px/1.3 system-ui,sans-serif;color:inherit}
+#tkSeries button:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;background:var(--rouge);transform:scaleX(0);transition:transform .28s}
+#tokonoma #tkSeries button[aria-pressed=true]{color:#2b211b}#tkSeries button[aria-pressed=true]:after{transform:none}
+#tkScene{flex:1;min-height:0;display:flex;justify-content:center;align-items:flex-end;padding:18px 0 0;container-type:size}
+#tkScene .tkPlateau{width:min(100cqh,84cqw,680px);filter:drop-shadow(-10px 12px 10px #2a130666)}
+.tkBois,#tkRangee:before{background:linear-gradient(#ffe3b42e,#0000 12%),var(--bois) 0 -80px/900px;box-shadow:0 14px 22px #1a0b0459,inset 0 2px 0 #ffd9a040}
+#tkTablette{flex:none;display:block;height:22px;position:relative}
+#tkFiche{flex:none;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:22px 24px 0 28px;min-height:92px}
+#tokonoma #tkFiche h2{font-size:28px}#tkFiche h2 span{margin-left:9px;white-space:nowrap}
+#tokonoma #tkFiche p{font-size:15px;line-height:1.35;color:var(--encre2);margin-top:5px}
+#tkRangee{flex:none;position:relative;display:flex;gap:18px;overflow-x:auto;padding:22px 28px 10px;scrollbar-width:none}
+#tkRangee:before{content:"";position:sticky;left:-28px;flex:0 0 100vw;height:16px;margin:74px calc(10px - 100vw) 0 -28px;box-shadow:0 8px 12px #1a0b0440,inset 0 2px 0 #ffd9a040}
+#tokonoma #tkRangee button{display:block;flex:none;width:74px;text-align:center;position:relative;z-index:1}
+#tkRangee .tkPlateau{filter:drop-shadow(-3px 4px 3px #1a0b0459);border-radius:3px}
+#tkRangee button[aria-pressed=true]:before{content:"";position:absolute;left:-6px;right:-6px;top:-6px;height:86px;border-radius:7px;border:2.5px solid var(--rouge);background:#f1dfba;z-index:-1}
+#tokonoma #tkRangee b{display:block;margin-top:23px;font:600 14.5px/1.3 Georgia,'Noto Serif',serif;color:#3a2a1c}
+#tokonoma #tkRangee button[aria-pressed=true] b{color:#8c2a1f}
+#tkRangee button.actuel b:after{content:"";display:block;width:6px;height:6px;border-radius:50%;background:var(--rouge);margin:3px auto 0}
+/* Dans le jardin : le mur passe derrière, le rouleau reste autour du jardin vivant. */
+#tokonoma.vol :is(#tkDecors,#tkHaut){pointer-events:none}#tokonoma.vol #tkPiste{overflow:visible}#tokonoma.vol .tkPage:not(.ici){display:none}
+#tokonoma.dehors,#tokonoma.parti{pointer-events:none}#tokonoma.parti *{pointer-events:none!important}
+#tokonoma.dehors #tkMur{background:none}
+#tokonoma.dehors :is(.tkRouleau>*,#tkOmbre){transition:opacity .3s}
+#tokonoma.large :is(.tkToile,.tkPoids,#tkOmbre){opacity:0}
+.tkDehors .overview #world{box-shadow:none}
+#tkVisite{position:absolute;inset:0;pointer-events:none}
+#tkVisite:before{content:"";position:absolute;left:0;right:0;bottom:0;height:210px;background:linear-gradient(#2a180a00,#2a180aa6)}
+#tkVisite button{pointer-events:auto}
+#tkVisite>div{position:absolute;right:18px;top:max(20px,calc(env(safe-area-inset-top) + 10px));display:flex;gap:12px}
+#tokonoma .tkRond{width:48px;height:48px;border-radius:50%;background:#fff8ea;color:#2b211b;box-shadow:0 5px 16px #2a130640;display:grid;place-items:center}
+#tokonoma .tkRond[aria-pressed=true]{background:var(--rouge);color:#fff6e6}
+#tokonoma #tkRetour{position:absolute;left:18px;top:max(20px,calc(env(safe-area-inset-top) + 10px))}
+#tokonoma #tkVisite h2{position:absolute;left:26px;right:190px;bottom:max(34px,calc(env(safe-area-inset-bottom) + 24px));font-size:30px;color:#fff6e4;text-shadow:0 1px 8px #1a0b04b3}
+#tokonoma #tkVisite h2 span{display:block;color:#fff6e4}
+#tokonoma #tkJouer{position:absolute;right:24px;bottom:max(34px,calc(env(safe-area-inset-bottom) + 24px));height:54px;border-radius:27px;font-size:17px}
+/* Quand on recule pour tout voir, le jardin se présente comme une estampe sur le mur. */
+html.tkDehors,html.tkMural{background:radial-gradient(95% 55% at 60% 30%,#f7ead0,#e6d2ab 60%,#c3a677) fixed!important}
+.tkDehors body,.tkMural body{background:none!important}
+#tokonoma:not(.large) #tkVisite:before{opacity:0}#tkVisite:before,#tokonoma #tkVisite h2,#tokonoma #tkVisite h2 span{transition:opacity .4s,color .4s}
+#tokonoma:not(.large) #tkVisite h2,#tokonoma:not(.large) #tkVisite h2 span{color:#2b211b;text-shadow:none}
+@media(max-height:690px) and (orientation:portrait){#tokonoma h2{font-size:27px}#tokonoma #tkInfo p{margin:5px 0 8px}#tkInfo{padding-top:4px}#tkRangee{padding-top:12px}#tkFiche{padding-top:14px;min-height:80px}#tkScene{padding-top:10px}}
+@media(max-width:350px){#tokonoma [role=tab]{font-size:18px}#tkHaut>div{gap:16px}#tkSeries{padding:4px 20px 0}#tokonoma .tkRouge{padding:0 20px;min-width:104px}}
+@media(min-width:601px) and (orientation:portrait){#tkSeries{justify-content:center;gap:70px}#tkFiche,#tkRangee{padding-left:max(28px,calc(50vw - 310px));padding-right:max(28px,calc(50vw - 310px))}#tkRangee{gap:22px}#tkRangee:before{margin-left:min(-28px,calc(310px - 50vw));margin-right:calc(-100vw - 22px);left:0}}
+@media(orientation:landscape){
+ #tkDecors{flex-direction:row;padding-top:12px;align-items:center}
+ #tkPiste{flex:0 0 56%;height:100%}#tkInfo{flex:1;padding:40px 24px 0 0}
+ #tkPlateaux{display:grid;grid-template:auto auto 1fr auto/46% 1fr;padding-top:66px;padding-bottom:0}
+ #tkScene{grid-area:1/1/4/2;padding:6px 0 0;height:100%}#tkTablette{grid-area:4/1/5/2;align-self:start}
+ #tkSeries{grid-area:1/2;justify-content:flex-start;gap:34px;padding:0 24px}#tkFiche{grid-area:2/2;min-height:0;padding:14px 24px 0}
+ #tkRangee{grid-area:3/2/5/3;align-self:center}#tkRangee:before{box-shadow:none}
+}
+#tkGl{position:absolute;left:0;top:0;pointer-events:none;display:block}#tokonoma.etagere #tkGl{display:none}
+#tokonoma.dehors #tkGl{transition:opacity .3s}#tokonoma.large #tkGl{opacity:0}
+.carte .tkRouleau{will-change:auto!important}
+#tkInfo{contain:content}
+/* Rouleaux dessinés : le geste est géré par le jeu. */
+.carte #tkPiste{overflow:hidden;touch-action:none;contain:strict}
+.carte .tkRouleau{-webkit-user-drag:none}
+#tokonoma #tkInfo .tkLu{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#tkTitres{display:grid;font:400 32px/1.1 Georgia,'Noto Serif',serif}
+#tkTitres>div{grid-area:1/1;opacity:0;will-change:opacity;transition:opacity .16s}#tkTitres>.vu{opacity:1}
+#tkTitres b{display:block;font-weight:600}#tkTitres span{display:inline-block;font:400 16px/1.3 system-ui,sans-serif;color:var(--encre2)}
+.carte #tkPoints{position:relative}
+.carte #tkPoints button:before,.carte #tkPoints button[aria-current]:before{width:8px;background:#8f7046;transition:none}
+#tkPoints>i{position:absolute;left:1px;top:11px;width:22px;height:8px;border-radius:4px;background:var(--rouge);will-change:transform;transition:transform .22s ease-out;pointer-events:none}
+@media(max-height:690px) and (orientation:portrait){#tkTitres{font-size:27px}}

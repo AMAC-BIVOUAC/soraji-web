@@ -1,0 +1,89 @@
+/* Dojo : consigne en haut, plateau immobile au centre, réponses sous le pouce. */
+#dojo.seance,#dojo.accueilD,#dojo.bilanD{--sw:min(94vw,calc(100dvh - 366px),600px)}
+#dojo button{-webkit-tap-highlight-color:transparent}
+#dojo .sSeance{width:var(--sw);display:flex;flex-direction:column;gap:12px;margin-top:clamp(62px,11dvh,170px)}
+#dojo.seance .dWrap{justify-content:flex-start;padding:0}
+#dojo .sLong .sDit{font-size:clamp(14.5px,3.85vw,17px);line-height:1.27}
+#dojo .sTexte{height:140px;padding:11px 16px 9px;text-align:center;overflow:auto;display:flex;flex-direction:column;align-items:center;color:#38230f}
+#dojo .sTexte>strong{font:600 13px/1.2 system-ui,sans-serif;color:#8b361e;letter-spacing:.02em}
+.sPoints{display:flex;gap:7px;margin-bottom:6px}.sPoints i{width:9px;height:9px;border-radius:5px;background:#d5bd95;transition:width .3s}
+.sPoints i.plein{background:#2f6b3d}.sPoints i.ici{width:24px;background:#a4441e}
+#dojo .sDit{margin:auto 0;font:500 clamp(16px,4.35vw,19px)/1.32 system-ui,sans-serif;text-wrap:balance}
+#dojo .sDit small{display:block;margin-top:4px;font:400 14.5px/1.3 system-ui,sans-serif;color:#6a4a2c}
+.sBravo{color:#26633a}.sNonDit{color:#7a2f18}
+#dojo .sBois{width:100%;padding:2.2%;touch-action:manipulation}
+.sPlateau{position:relative;display:grid;grid-template:repeat(9,1fr)/repeat(9,1fr);aspect-ratio:1;background:#fff3d9;border:1px solid #674424}
+.sPlateau svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#dojo .sCase{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;min-width:0;min-height:0;border-right:1px solid #dcc296;border-bottom:1px solid #dcc296;font:400 calc(var(--sw)*.062)/1 Georgia,'Noto Serif',serif;color:#3a2614;overflow:hidden;transition:background .25s;-webkit-tap-highlight-color:transparent}
+#dojo .sCase:nth-child(9n){border-right:0}#dojo .sCase:nth-child(n+73){border-bottom:0}
+#dojo .sCase:is(:nth-child(9n+3),:nth-child(9n+6)){border-right:2px solid #7d5a37}
+#dojo .sCase:is(:nth-child(n+19):nth-child(-n+27),:nth-child(n+46):nth-child(-n+54)){border-bottom:2px solid #7d5a37}
+#dojo .sCase:not(:disabled){cursor:pointer}#dojo .sCase:focus-visible{outline:3px solid #193c27;outline-offset:-3px;z-index:2}
+#dojo .sCase:not(:disabled):active{background:#f3d79c}
+.sNotes{position:absolute;inset:4%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
+.sNotes i{display:grid;place-items:center;font:500 calc(var(--sw)*.0285)/1 system-ui,sans-serif;color:#6b4c30;font-style:normal;border-radius:4px}
+.sNotes i.sFort{background:#2f6b3d;color:#fff;font-weight:700}
+.sSeul{font:500 calc(var(--sw)*.043)/1 system-ui,sans-serif;color:#7a5a3a}
+i.sPerd,.sSeul.sPerd{color:#a4321a!important;background:none!important;position:relative;font-weight:700!important}
+i.sPerd:after,.sSeul.sPerd:after{content:"";position:absolute;left:8%;right:8%;top:47%;height:2.5px;border-radius:2px;background:#a4321a;transform:rotate(-24deg)}
+.sPose{color:#26633a;font-weight:700}
+#dojo .sJoue{color:#2b5a3a}
+/* Chaque sens a sa couleur et sa forme : anneau plein, pointillé, double. */
+#dojo .sZone{background:#fbe2ac}#dojo .sCroix{background:#fbeac6}
+#dojo .sVert{background:#c5e3b0;box-shadow:inset 0 0 0 2.5px #3d7a35}
+#dojo .sBleu{background:#c4e0ee;box-shadow:none;outline:2px dashed #2f6f93;outline-offset:-4px}
+#dojo .sCible{background:#ffd98a;box-shadow:inset 0 0 0 3px #b8791a}
+#dojo .sBon{background:#fff6dd;box-shadow:inset 0 0 0 3px #26633a,inset 0 0 0 5px #fff6dd}
+#dojo .sVert.sBon{background:#c5e3b0}
+#dojo .sNon{background:#f6d3bd;box-shadow:inset 0 0 0 2.5px #b4552f}
+#dojo .sAussi{background:#fbe2ac;outline:2px dotted #a4762a;outline-offset:-4px}
+.sRayon{fill:none;stroke:#2f7fa8;stroke-width:2.6;stroke-linecap:round;opacity:.42;stroke-dasharray:1}
+.sTrace{fill:none;stroke:#a4441e;stroke-width:.9;stroke-dasharray:2 1.4;opacity:.8}
+@media(prefers-reduced-motion:no-preference){body:not(.still) .sRayon{animation:sTire .5s ease-out both}body:not(.still) .sBon{animation:sPose .4s ease-out}body:not(.still) .sAppel{animation:sAppel 1.6s ease-in-out 2}}
+@keyframes sTire{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes sPose{from{transform:scale(.8)}60%{transform:scale(1.06)}}@keyframes sAppel{50%{box-shadow:0 0 0 5px #b8791a55}}
+#dojo .sBas{min-height:76px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
+#dojo .sBas>button,#dojo .sChoix button,#dojo .fBilan button{flex:1 1 0;min-height:50px;border-radius:25px;padding:6px 16px;font:600 15.5px/1.15 system-ui,sans-serif;color:#4a2f18;background:#fff9ea;border:1.5px solid #b98f5c;display:flex;align-items:center;justify-content:center;gap:7px;text-align:center;box-shadow:none;text-shadow:none}
+#dojo .sBas>button svg{width:20px;height:20px;flex:none}
+#dojo .sBas>button.sPlein,#dojo .fBilan button.sPlein{background:#234c31;border-color:#234c31;color:#fff4d8}
+#dojo .sBas>button.sCarre{flex:0 0 56px;font-size:26px}
+.sTouches{flex:1 0 100%;display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+#dojo .sTouches button{min-height:52px;min-width:0;padding:0;border-radius:11px;font:400 25px/1 Georgia,'Noto Serif',serif;color:#38230f;background:#fffaf0;border:1px solid #c49d6b;box-shadow:0 2px 0 #b38a58}
+#dojo .sTouches button:disabled{opacity:.28}
+.sChoix{flex:1;display:flex;flex-direction:column;gap:8px}#dojo .sChoix button{flex:none;min-height:46px}
+#dojo.choix{--sw:min(94vw,calc(100dvh - 440px),600px)}
+@media(max-height:740px) and (orientation:portrait){#dojo.choix{--sw:min(94vw,calc(100dvh - 372px))!important}#dojo.choix .sTexte,#dojo.choix .sBas{width:min(94vw,560px);align-self:center}#dojo.choix .sTexte{height:96px}#dojo.choix .sBois{align-self:center}#dojo .sChoix{gap:6px}#dojo .sChoix button{min-height:42px}}
+@media(orientation:landscape){#dojo.choix{--sw:min(48vw,calc(100dvh - 24px))}}
+@media(min-width:700px) and (min-height:900px){#dojo .sDit{font-size:23px}#dojo .sDit small{font-size:17px}#dojo .sTexte>strong{font-size:16px}#dojo .sBas>button,#dojo .sChoix button{font-size:19px;min-height:58px}#dojo .aAccueil{width:560px}#dojo .aLigne{font-size:18px}.aAccueil summary>span{font-size:22px}#dojo .aGrand small{font-size:17px}}
+/* Accueil */
+#dojo .aAccueil{width:min(92vw,430px);max-height:calc(100dvh - 96px);margin-top:66px;overflow:auto;overscroll-behavior:contain;padding:14px;color:#3f2814}
+#dojo .aGrand{display:block;width:100%;min-height:74px;border-radius:22px;border:0;padding:12px 18px;margin-bottom:10px;text-align:center;color:#fff4d8;background:#193c27 var(--green) center/100% 100% no-repeat;box-shadow:0 3px 6px #331e1054}
+#dojo .aGrand b{display:block;font:400 23px/1.2 Georgia,'Noto Serif',serif}#dojo .aGrand small{display:block;margin-top:3px;font:500 14.5px/1.25 system-ui,sans-serif;color:#ffe9b8}
+#dojo .aGrand.aDoux{background:#fff9ea;color:#3f2814;border:1.5px solid #b98f5c;box-shadow:none;min-height:62px}#dojo .aGrand.aDoux b{font-size:19px}#dojo .aGrand.aDoux small{color:#6a4a2c}
+.aAccueil details{border-top:1px solid #b78a554f}.aAccueil details:first-of-type{margin-top:4px}
+.aAccueil summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 2px;cursor:pointer;min-height:58px;box-sizing:border-box}
+.aAccueil summary::-webkit-details-marker{display:none}
+.aAccueil summary>i{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:400 18px Georgia,'Noto Serif',serif;background:#823d24;color:#fff4d8}
+.aAccueil details[open] summary>i{background:#234c31}.aAccueil summary>i.aSceau{border-radius:9px;background:#a4321a;transform:rotate(-5deg);font-weight:700}
+.aAccueil summary>span{flex:1;font:400 19px/1.2 Georgia,'Noto Serif',serif}.aAccueil summary small{float:right;font:500 13.5px/1.7 system-ui,sans-serif;color:#6a4a2c}
+.aAccueil summary u{display:block;clear:both;height:5px;border-radius:3px;margin-top:6px;background:linear-gradient(#2f6b3d,#2f6b3d) 0/calc(var(--p)*100%) 100% no-repeat #dfc9a2}
+#dojo .aLigne{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:6px 10px 6px 48px;text-align:left;font:500 16px/1.25 system-ui,sans-serif;color:#4a2f18;background:none;border:0;border-top:1px solid #8e632426;box-shadow:none;border-radius:0}
+#dojo .aLigne em{flex:none;font:600 15px/24px system-ui,sans-serif;color:#246137;min-width:26px;text-align:center}
+#dojo .aLigne.aFait em{border:2px solid #aa4229;border-radius:6px;color:#aa4229;transform:rotate(-6deg);line-height:20px}
+#dojo .aLigne.aIci{background:#f6dfa8;border-radius:12px;font-weight:650}
+/* Fin de séance */
+#dojo .fBilan{width:min(88vw,390px);padding:26px 22px 20px;text-align:center;color:#3f2814;display:flex;flex-direction:column;gap:10px}
+.fSceau{align-self:center;width:74px;height:74px;display:grid;place-items:center;border:3px solid #a4321a;border-radius:14px;color:#a4321a;font:400 44px/1 serif;transform:rotate(-5deg)}.fSceau.fPale{opacity:.4}
+#dojo .fBilan h2{margin:4px 0 0;font:400 26px/1.2 Georgia,'Noto Serif',serif;color:#38230f}#dojo .fBilan p{margin:0 0 8px;font:400 16px/1.45 system-ui,sans-serif;color:#5b4129}
+#dojo .fBilan button{flex:none}
+@media(max-height:740px) and (orientation:portrait){#dojo.seance{--sw:min(94vw,calc(100dvh - 322px))}#dojo .sSeance{gap:8px;margin-top:54px}#dojo .sTexte{height:120px;padding:8px 12px 6px;width:min(94vw,560px);align-self:center;box-sizing:border-box}#dojo .sDit{font-size:15.5px;line-height:1.26}#dojo .sDit small{font-size:13.5px}#dojo .sBas{width:min(94vw,560px);align-self:center;box-sizing:border-box;padding:8px;gap:7px}#dojo .sTouches button{min-height:44px}#dojo .sBas>button{min-height:44px}}
+#dojo .sTexte,#dojo .sBas{box-sizing:border-box}
+@media(max-height:900px) and (orientation:portrait){#dojo.petite{--sw:min(94vw,calc(100dvh - 372px))}#dojo.petite .sTexte{height:104px}#dojo.petite .sTexte,#dojo.petite .sBas{width:min(94vw,560px);align-self:center}#dojo.petite .sBois{align-self:center}}
+@media(orientation:landscape){#dojo.seance .dWrap{justify-content:center;padding:0}#dojo.seance{--sw:min(48vw,calc(100dvh - 24px))}#dojo.seance .dBar{left:calc(var(--sw) + 4vw);right:2vw;width:auto}
+#dojo .sSeance{display:grid;grid-template:1fr auto/var(--sw) 1fr;width:96vw;margin:0;column-gap:2vw;row-gap:12px;align-items:center}#dojo .sBois{grid-area:1/1/3/2}#dojo .sTexte{grid-area:1/2;height:auto;max-height:calc(100dvh - 210px);margin-top:62px;align-self:center}#dojo .sBas{grid-area:2/2}}
+#tip:has(.tipLecon){font-size:13.5px;line-height:1.3}
+/* Indice en partie */
+#grid [data-aide=zone]{background-color:#ffdf96a6!important}
+#grid [data-aide=motif]{background-color:#bfe0a9d9!important;box-shadow:inset 0 0 0 2.5px #3d7a35!important}
+#grid [data-aide=perd]{background-color:#f3c9b0d9!important;box-shadow:inset 0 0 0 2.5px #a4441e!important}
+#grid [data-aide=cle]{background-color:#ffd071!important;box-shadow:inset 0 0 0 3px #b8791a!important}
+#tip small{opacity:.8}#tip .tipLecon{all:unset;pointer-events:auto;cursor:pointer;font-weight:700;text-decoration:underline;padding:8px 2px;white-space:nowrap}

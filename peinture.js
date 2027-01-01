@@ -284,9 +284,9 @@ const c={gpu:true,canvas,texture,garder,
   quad(trouver(img),e.noir?5:0,z[4],z[5],z[6],z[7],z[0]/W,z[1]/H,(z[0]+z[2])/W,(z[1]+z[3])/H,[l,l,l,a])
  },
  // Une toile souple : l'image entière, posée sur des sommets qui bougent. l et h : taille de l'image dans le repère.
- tissu(img,mailles,p,u,l,h){
+ tissu(img,mailles,p,u,l,h,[r,g,b,a]=[255,255,255,255]){
   const t=trouver(img)
-  for(let i=0;i<mailles.length;i+=4){const n=place(t);for(let j=0;j<4;j++){const v=2*mailles[i+j];coin(n+j,X(p[v],p[v+1]),Y(p[v],p[v+1]),u[v]/l,u[v+1]/h,0,255,255,255,255)}}
+  for(let i=0;i<mailles.length;i+=4){const n=place(t);for(let j=0;j<4;j++){const v=2*mailles[i+j];coin(n+j,X(p[v],p[v+1]),Y(p[v],p[v+1]),u[v]/l,u[v+1]/h,0,r,g,b,a)}}
  },
  // Ombre nette : la silhouette de l'élément, décalée à l'opposé de la lumière.
  encre:'#3d2413',

@@ -1,6 +1,6 @@
 // Un seul jardin décodé. Les deux couches partagent le même tampon PCM.
 const soundscape=(()=>{
- const kits={printemps:['goutte',6],crepuscule:['goutte',6],automne:['pas_feuilles',8],zen:['pas_gravier',8],neige:['pas_neige',6],pluie:['goutte',6],menu:['clochette',0],onsen:['goutte',0]}
+ const kits={printemps:['goutte',6],crepuscule:['goutte',6],automne:['pas_feuilles',8],zen:['pas_gravier',8],neige:['pas_neige',6],pluie:['goutte',6],menu:['clochette',0],onsen:['goutte',0],kodama:['pas_feuilles',8]}
  const random=(a,b)=>a+(b-a)*Math.random(),previous={}
  let audio=null,active=null,unlocked=false,away=false
  function choose(key,n){
@@ -109,17 +109,23 @@ const soundscape=(()=>{
   return r.left<innerWidth&&r.right>0&&r.top<innerHeight&&r.bottom>0
  }
  function rare(s){
-  const bell=s.theme==='crepuscule',menu=s.theme==='menu'
-  if(!bell&&!menu&&s.theme!=='printemps')return
+  const bell=s.theme==='crepuscule',menu=s.theme==='menu',loin=s.theme==='kodama'
+  if(!bell&&!menu&&!loin&&s.theme!=='printemps')return
   s.timer=setTimeout(()=>{
    if(s!==active)return
-   if(menu){if(!s.muet)play(s,'clochette',10,.04)}
+   if(loin)carillon(0,.5)
+   else if(menu){if(!s.muet)play(s,'clochette',10,.04)}
    else if(visible(s)&&audio.currentTime-s.last>.95){
     if(bell)play(s,'clochette',10,.066)
     else play(s,'goutte',6,.072)
    }
    rare(s)
-  },1000*(menu?random(18,40):bell?random(65,160):random(28,78)))
+  },1000*(loin?random(22,55):menu?random(18,40):bell?random(65,160):random(28,78)))
+ }
+ // Le carillon du Kodama : très loin, porté par le vent. Deux tintements ne se suivent jamais de trop près.
+ function carillon(delai,f){
+  const s=active;if(!s||s.theme!=='kodama'||s.muet||s.tinte&&audio.currentTime-s.tinte<9)return
+  s.tinte=audio.currentTime+delai;setTimeout(()=>{if(s===active&&!s.muet)play(s,'carillon',8,.026+.020*f)},1000*delai)
  }
  // L'alcôve où l'on choisit son décor et son plateau a sa propre musique : quelques notes de koto.
  const alcove=()=>{const a=el('tokonoma');return !!a&&!a.hidden&&!el('overlay').hidden}
@@ -147,6 +153,7 @@ const soundscape=(()=>{
   s.master.connect(audio.destination)
   const [key,count]=kits[theme]
   for(let i=1;i<=count;i++)fetchBuffer(s,key+'_'+i)
+  if(theme==='kodama')for(let i=1;i<=8;i++)fetchBuffer(s,'carillon_'+i)
   bed(s);rare(s)
   if(theme==='crepuscule')for(let i=1;i<=10;i++)fetchBuffer(s,'clochette_'+i)
  }
@@ -172,7 +179,7 @@ const soundscape=(()=>{
  const veilleur=new MutationObserver(sync)
  veilleur.observe(el('overlay'),{attributes:true,attributeFilter:['hidden']})
  veilleur.observe(document.body,{attributes:true,attributeFilter:['class']})
- return {pluie,sync,background,wood(){if(!audio||db.sound===false)return;const t=audio.currentTime;for(const f of [440,725,1160]){const n=audio.createOscillator(),g=audio.createGain();n.frequency.value=f*(.96+Math.random()*.08);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.021,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.078);n.connect(g).connect(audio.destination);n.start();n.stop(t+.08)}},toggle(){db.sound=db.sound===false;save();if(db.sound)unlock();else stop()},
+ return {carillon,pluie,sync,background,wood(){if(!audio||db.sound===false)return;const t=audio.currentTime;for(const f of [440,725,1160]){const n=audio.createOscillator(),g=audio.createGain();n.frequency.value=f*(.96+Math.random()*.08);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.021,t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.078);n.connect(g).connect(audio.destination);n.start();n.stop(t+.08)}},toggle(){db.sound=db.sound===false;save();if(db.sound)unlock();else stop()},
  digit(){if(active){active.last=audio.currentTime;play(active,...kits[active.theme],.17)}}}
 })()
 function creditsDialog(prev=pause){

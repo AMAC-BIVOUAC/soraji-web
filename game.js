@@ -23,7 +23,7 @@ if(db.material==null){
  else db.material=0
 }
 catalog.restore()
-function art(g,mini=false){return catalogAsset('papier_'+g.asset+(mini?'_mini.webp':(g.id==='engawa'||g.id==='onsen')&&!peinture?'_entier.webp':'_fond.webp'))}
+function art(g,mini=false){return catalogAsset('papier_'+g.asset+(mini?'_mini.webp':(g.id==='engawa'||g.id==='onsen'||g.id==='kodama')&&!peinture?'_entier.webp':'_fond.webp'))}
 function today(){let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
 function save(){try{storeLocal(db)}catch{el('tip').textContent=msg(3)}}
 const fmt=ms=>[Math.floor(ms/60000),Math.floor(ms/1000)%60].map(x=>String(x).padStart(2,'0')).join(':')

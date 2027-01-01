@@ -11,7 +11,7 @@ const tokonoma=(()=>{
  }
  const mot=i=>(mots[db.lang]||mots.fr)[i]
  // L'étoffe de chaque rouleau reprend une couleur de son jardin.
- const etoffes={glycines:'#5a4a70',ginkgo:'#6d5423',cascade:'#2c5450',pagode:'#28345c',erables:'#7a3422',sakura:'#74394c',bambous:'#3b5533',neige:'#475d74',engawa:'#4a3427',onsen:'#23404f'}
+ const etoffes={glycines:'#5a4a70',ginkgo:'#6d5423',cascade:'#2c5450',pagode:'#28345c',erables:'#7a3422',sakura:'#74394c',bambous:'#3b5533',neige:'#475d74',engawa:'#4a3427',onsen:'#23404f',kodama:'#1d2f45'}
  const trait=(d,w=2)=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
  const ICI={retour:trait('M15 5l-7 7 7 7'),grille:trait('M4.5 3.5h15a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1ZM9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17',1.8),entier:trait('M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5',1.9),croix:trait('M6 6l12 12M18 6L6 18',1.9),coche:trait('M5 12.5l4.5 4.5L19 7.5',2.4)}
  const root=document.createElement('div')

@@ -329,3 +329,5 @@ header svg{filter:drop-shadow(0 0 2px #fffaf0)}
 #hudSwitch svg,.hudFolded #hudSwitch svg{background:rgba(255,250,240,.84)}
 
 body.onsen{--accent:#8c3f1f;background:#1c2a33}
+
+body.kodama{--accent:#5a3d1c;background:#0d1826}

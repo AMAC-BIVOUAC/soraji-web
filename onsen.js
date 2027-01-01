@@ -14,9 +14,9 @@ const onsen=(()=>{
   if(!peinture)return Promise.resolve()
   return attente??=(async()=>{
    const essai=u=>peinture.charger(catalogAsset(u),true).catch(()=>new Promise(r=>setTimeout(r,300)).then(()=>peinture.charger(catalogAsset(u),true))).catch(()=>null)
-   const plantes=await essai('onsen_plantes.webp'),givre=await essai('onsen_givre.webp'),[eau,rayons,volutes,jet]=await Promise.all(['onsen_eau.webp','onsen_rayons.webp','onsen_volutes.webp','onsen_jet.webp'].map(image))
+   const plantes=await essai('onsen_plantes.webp'),givre=await essai('onsen_givre.webp'),[eau,rayons,volutes]=await Promise.all(['onsen_eau.webp','onsen_rayons.webp','onsen_volutes.webp'].map(image))
    if(eau)sonder(eau)
-   tex={plantes,givre,eau,rayons,volutes,jet};reprendre()
+   tex={plantes,givre,eau,rayons,volutes};reprendre()
   })()
  }
  function liberer(){if(tex)for(const t of Object.values(tex))t?.close?.();tex=null;attente=null}
@@ -81,25 +81,24 @@ const onsen=(()=>{
  }
  // Les remous : l'eau chaude remonte du fond, par poussées irrégulières.
  const sources=[{x:540,y:128,r:25,g:1},{x:842,y:156,r:21,g:.85},{x:690,y:62,r:17,g:.6},{x:400,y:205,r:15,g:.55}].map(s=>({...s,a:random(),but:.7,t:random()*4}))
- const CHUTE={x:283,y:238}
+ const CHUTE={x:268,y:234}
  let bulles=[]
  // L'écume se dépose en tache douce, pas case par case.
  function mousser(x,y,q){const k=caseDe(x,y);if(k<NX*2)return;for(let j=-1;j<=1;j++)for(let i=-2;i<=2;i++){const c=k+j*NX+i;if(c<n_&&mouille[c])ecume[c]=min(1,ecume[c]+q*(1-.22*abs(i))*(1-.35*abs(j)))}}
  // Le bain a ses humeurs : il s'apaise un moment, puis se ranime.
- const bain={a:.8,but:.8,t:8+10*random(),calme:false}
+ const bain={a:.22,but:.22,t:20+20*random(),calme:true}
  function bouillir(dt){
-  if((bain.t-=dt)<0){bain.calme=!bain.calme;bain.but=bain.calme?.08+.22*random():.65+.35*random();bain.t=bain.calme?12+16*random():14+20*random()}
-  bain.a+=(bain.but-bain.a)*(1-exp(-dt*.45))
+  if((bain.t-=dt)<0){bain.calme=!bain.calme;bain.but=bain.calme?.05+.13*random():.30+.20*random();bain.t=bain.calme?28+30*random():10+10*random()}
+  bain.a+=(bain.but-bain.a)*(1-exp(-dt*.3))
   for(const s of sources){
    if((s.t-=dt)<0){s.t=1.5+5*random();s.but=random()<.22?.12:.45+.6*random()}
    s.a+=(s.but-s.a)*(1-exp(-dt*1.1));const f=s.a*s.g*bain.a
-   if(random()<dt*19*f){const a=random()*TAU,q=s.r*sqrt(random());choc(s.x+q*cos(a),s.y+.5*q*sin(a),10+8*random(),-(.5+.7*random())*.64*(.55+.45*bain.a))}
+   if(random()<dt*19*f){const a=random()*TAU,q=s.r*sqrt(random());choc(s.x+q*cos(a),s.y+.5*q*sin(a),10+8*random(),-(.5+.7*random())*.42*(.55+.45*bain.a))}
    if(random()<dt*11*f&&bulles.length<90){const a=random()*TAU,q=s.r*1.25*sqrt(random());bulles.push({x:s.x+q*cos(a),y:s.y+.5*q*sin(a),t:0,m:.35+.8*random(),r:1.3+2.9*random()**2,dx:cos(a)*7,dy:sin(a)*3.5})}
    mousser(s.x+(random()-.5)*1.7*s.r,s.y+(random()-.5)*.85*s.r,dt*6.3*f)
   }
   // La source tombe de la pierre : des paquets d'eau frappent sans cesse la surface.
-  if(random()<dt*34)choc(CHUTE.x+(random()-.3)*16,CHUTE.y+(random()-.4)*9,9+6*random(),-.44-.42*random())
-  for(let i=0;i<3;i++){mousser(CHUTE.x+2+(random()-.35)*46,CHUTE.y+(random()-.35)*16,dt*6.5)}
+  if(random()<dt*16)choc(CHUTE.x+22+(random()-.5)*16,CHUTE.y-2+(random()-.5)*8,8+5*random(),-.16-.16*random())
   for(const b of bulles){b.t+=dt;b.x+=b.dx*dt;b.y+=b.dy*dt;if(b.t>b.m){b.fini=true;choc(b.x,b.y,6,.10*b.r/3)}}
   bulles=bulles.filter(b=>!b.fini)
  }
@@ -227,11 +226,24 @@ const onsen=(()=>{
    l.v+=(46*(but-l.i)-7*l.v)*dt+(random()-.5)*(.5+2.2*max(0,u-.3))*sqrt(dt)*.55;l.i=borne(l.i+l.v*dt,.45,1.3)
   }
  }
- // ---- Gouttes de la source
- let gouttes=[]
+ // ---- Le pied de la cascade : l'eau s'écrase, blanchit, roule vers le large et se défait.
+ let gouttes=[],ecumes=[],cadence=0
+ // Le galet du premier plan cache le bas de la mousse.
+ const galet=x=>x<222?233:234+20*min(1,max(0,(x-232)/66))**2
  function jaillir(dt){
-  if(random()<dt*75&&gouttes.length<90){const a=-PI/2+(random()-.5)*1.9,v=22+46*random();gouttes.push({x:CHUTE.x-8+(random()-.4)*22,y:CHUTE.y-2+(random()-.5)*6,vx:cos(a)*v+8,vy:sin(a)*v,t:0,m:.35+.3*random(),r:.7+1.1*random(),sol:CHUTE.y+6})}
-  for(const g of gouttes){g.t+=dt;g.vy+=230*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;if(g.y>g.sol&&g.vy>0){g.fini=true;if(random()<.3)choc(g.x,g.y,5,-.06)}}
+  cadence+=dt*95
+  while(cadence>1){
+   cadence--;if(ecumes.length>190)break
+   const g=random()<.36,f=random(),x=CHUTE.x+(random()-.5)*26
+   ecumes.push({x,y:CHUTE.y-2-5*random(),vx:g?-(12+95*f*f):14+88*f*f*f,vy:(random()-.5)*(g?12:26),z:0,vz:10+20*random(),t:0,m:.7+1.5*random(),r:1.7+2.3*random(),n:.72+.28*random(),e:random()*TAU})
+  }
+  for(const q of ecumes){
+   q.t+=dt;const k=exp(-dt*1.9);q.vx*=k;q.vy*=k;q.vz-=78*dt;q.z+=q.vz*dt;if(q.z<0){q.z=0;q.vz*=-.25}
+   q.x+=q.vx*dt;q.y+=q.vy*dt;if(q.x<206)q.vx=abs(q.vx)*.3
+  }
+  ecumes=ecumes.filter(q=>q.t<q.m)
+  if(random()<dt*26&&gouttes.length<40){const a=-PI/2+(random()-.5)*1.7,v=26+40*random();gouttes.push({x:CHUTE.x+(random()-.5)*22,y:CHUTE.y-3,vx:cos(a)*v+7,vy:sin(a)*v,t:0,r:.38+.5*random()*random(),sol:CHUTE.y+1+4*random()})}
+  for(const g of gouttes){g.t+=dt;g.vy+=230*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;if(g.y>g.sol&&g.vy>0)g.fini=true}
   gouttes=gouttes.filter(g=>!g.fini&&g.t<1)
  }
  let bloc=0
@@ -243,7 +255,7 @@ const onsen=(()=>{
  function reprendre(){
   if(!pret)return
   regarder();flocons=[];const n=(10+300*force+560*force*force)*((vue.d-vue.g+200)*(vue.b-vue.h+130)/1.57e6)*.8;for(let i=0;i<n;i++)lacher(random())
-  if(!volutes.length)for(let i=0;i<260;i++){temps+=PAS;souffler(PAS);fumer(PAS);plier(PAS);bouillir(PAS);onduler();if(i&1)diffuser()}
+  if(!volutes.length)for(let i=0;i<260;i++){temps+=PAS;souffler(PAS);fumer(PAS);plier(PAS);bouillir(PAS);jaillir(PAS);onduler();if(i&1)diffuser()}
  }
  // ---- Petite planche : trois flocons mous et une bulle.
  let planche=null
@@ -256,18 +268,27 @@ const onsen=(()=>{
   return planche=c
  }
  const sprite=(c,i,x,y,r,a,t)=>c.teindre(planche,i*64,0,64,64,x,y,2.9*r,2.9*r,a,t)
- // Le filet d'eau de la source, tracé selon sa chute.
- function source(c){
-  const S=s=>[202+59*s,167+15*s+51*s*s]
-  // La chute peinte, puis les filets qui la parcourent.
-  if(tex.jet)c.teindre(tex.jet,0,0,tex.jet.width,tex.jet.height,190+47,161+42.5,94,85,0,[255,255,255,.95])
-  for(let i=0;i<26;i++){
-   const h=(i*.618)%1,e=(h-.5),q=(temps*(1.25+.5*((i*.37)%1))+i*.173)%1.25,pts=[]
-   // L'eau accélère en tombant : les filets s'étirent vers le bas.
-   for(let j=0;j<=5;j++){const s=(q*q*.72+q*.28)-(.10+.14*q)*(1-j/5);if(s<0||s>1)continue;const [x,y]=S(s),w=10+13*s;pts.push([x+e*w*.45,y+e*w*.72,(.6+1.1*((i*.29)%1))*sin(PI*(j+.5)/6)])}
-   if(pts.length>1){c.globalAlpha=.35+.4*((i*.53)%1);c.ruban(pts,'#f3fcff')}
+ // La lame d'eau de la source, selon sa chute : lente à la lèvre de la pierre, rapide en bas.
+ const LAME=(()=>{
+  const P=[[219,170.6,8.6],[223.5,172.6,9.8],[231,176.6,11.4],[240,183.5,12.6],[249.5,195.5,13],[257,209.5,13],[263,223,12.8],[267.5,237,13.4]],L=[0]
+  for(let i=1;i<P.length;i++)L.push(L[i-1]+hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]))
+  const fin=L[L.length-1],lisse=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t)
+  const en=s=>{let i=1;while(i<P.length-1&&L[i]<s*fin)i++;const t=(s*fin-L[i-1])/(L[i]-L[i-1]),a=P[max(0,i-2)],b=P[i-1],c=P[i],d=P[min(P.length-1,i+1)];return [0,1,2].map(k=>lisse(a[k],b[k],c[k],d[k],t))}
+  const o=[];for(let j=0;j<=22;j++){const s=j/22,[x,y,w]=en(s),[x0,y0]=en(max(0,s-.01)),[x1,y1]=en(min(1,s+.01)),l=hypot(x1-x0,y1-y0)||1;o.push({x,y,w,u:(x1-x0)/l,v:(y1-y0)/l,s:(sqrt(.16+3.36*s)-.4)/1.476})}
+  return o
+ })()
+ function source(c,fige){
+  const boule=q=>{
+   const p=q.t/q.m,y=q.y-q.z*.5,bas=borne((galet(q.x)-y)/3.2);if(bas<=0)return
+   const o=min(1,p*7)*(1-doux((p-.35)/.65))*bas,r=q.r*(.8+.75*sqrt(p))*(1-.35*p),n=q.n
+   // Au pied elle est ronde ; en s'éloignant elle s'étale à plat et devient transparente.
+   const loin=doux((abs(q.x-CHUTE.x)-14)/34),l=2.9*r*(1+1.5*loin),h=2.9*r*(1-.55*loin),v=.9*o*(1-.72*loin)
+   c.teindre(planche,64+64*(q.r*7&1),0,64,64,q.x,y+1,l*1.12,h*1.1,0,[146*n,180*n,204*n,.40*v]);c.teindre(planche,64+64*(q.r*9&1),0,64,64,q.x,y,l,h,0,[min(250,255*n+14),min(252,255*n+19),min(255,255*n+24),.66*v])
   }
-  c.globalAlpha=1
+  // La mousse du fond, la lame d'eau, puis la mousse qui roule devant.
+  for(const q of ecumes)if(q.y<CHUTE.y-4.2)boule(q)
+  c.lame(LAME,fige?0:temps*1.75,1)
+  for(const q of ecumes)if(q.y>=CHUTE.y-4.2)boule(q)
  }
  // ---- Une image
  function peindre(c,t,fige){
@@ -278,11 +299,11 @@ const onsen=(()=>{
   c.save();c.translate(627-CX*A,627-CY*A);c.scale(A,A)
   if(tex.eau&&pret&&voit(EX,0,1254,LY)){
    if(!fige)encoder();else champ.fill(128).forEach((_,i)=>{if((i&3)===3)champ[i]=0})
-   c.bain(fond(),tex.eau,champ,NX,NY,EX,0,LX,LY,[(627+(EX-CX)*A)/1254,(627-CY*A)/1254,LX*A/1254,LY*A/1254],fige?0:temps,fige?.2:.34+.46*min(1.1,vent.v),LAMPES.map(l=>l.i))
+   c.bain(fond(),tex.eau,champ,NX,NY,EX,0,LX,LY,[(627+(EX-CX)*A)/1254,(627-CY*A)/1254,LX*A/1254,LY*A/1254],fige?0:temps,fige?.2:.22+.34*min(1.1,vent.v),LAMPES.map(l=>l.i))
    if(!fige){
     for(const b of bulles){const p=b.t/b.m;c.globalAlpha=1;sprite(c,3,b.x,b.y,b.r*(.45+.55*min(1,p*2.2)),0,[225,245,250,.8*min(1,p*5)])}
    }
-   if(voit(185,150,330,260)){source(c);for(const g of gouttes)sprite(c,0,g.x,g.y,g.r,0,[240,251,255,.9])}
+   if(voit(185,150,330,260)){source(c,fige);if(!fige)for(const g of gouttes)sprite(c,0,g.x,g.y,g.r,0,[236,248,253,.85])}
   }
   // La neige qui tient sur la pierre, puis les derniers flocons posés.
   if(tex.givre&&givre>.02)c.givre(tex.givre,70,320,1130,934,.32+.20*givre,.80*min(1,givre*4))

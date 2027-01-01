@@ -17,13 +17,17 @@ uniform sampler2D image;
 #ifdef MASQUE
 uniform sampler2D masque;uniform vec4 boite;
 #endif
-#if defined(EAU)||defined(COURANT)||defined(ONDE)
+#if defined(EAU)||defined(COURANT)||defined(ONDE)||defined(JET)
 uniform vec4 phase;uniform vec4 phase2;uniform vec3 force;
 #endif
 #ifdef BAIN
 uniform sampler2D champ;uniform vec4 phase;uniform vec4 phase2;uniform vec3 force;
 float hasard(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float grumeaux(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hasard(i),hasard(i+vec2(1,0)),f.x),mix(hasard(i+vec2(0,1)),hasard(i+1.),f.x),f.y);}
+#endif
+#ifdef JET
+float grain(vec2 p){p=fract(mod(p,vec2(89.,61.))*vec2(.1234,.4562));p+=dot(p,p+45.32);return fract(p.x*p.y*13.7);}
+float brin(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(grain(i),grain(i+vec2(1,0)),f.x),mix(grain(i+vec2(0,1)),grain(i+1.),f.x),f.y);}
 #endif
 void main(){
 #ifdef COURANT
@@ -41,6 +45,20 @@ void main(){
   x+=vec4(1.,1.,.97,1.)*m*(.62-.2*g)*(1.-x.a);
  }
  x*=teinte.a;
+#elif defined(JET)
+ // Une lame d'eau qui tombe. uv.x est le temps de chute : le motif voyage avec l'eau et s'étire en accélérant.
+ float v=uv.y,p=uv.x,a=p-phase.x,c=v+.10*sin(a*4.1)+.05*sin(a*9.7+2.);
+ float n1=brin(vec2(c*2.3+9.,a*4.2)),n2=brin(vec2(c*5.2+31.,a*6.5)),n3=brin(vec2(c*11.+57.,a*9.)),h=.46*n1+.32*n2+.22*n3;
+ vec3 x3=mix(vec3(.27,.39,.47),vec3(.60,.73,.80),smoothstep(.26,.50,h));
+ x3=mix(x3,vec3(.95,.985,1.),smoothstep(.50,.74,h+.10*p*p));
+ // Le bord de la lame accroche la lumière ; en bas, l'air s'y mêle et la blanchit.
+ x3=mix(x3,vec3(.93,.975,1.),.55*smoothstep(.50,.86,abs(v))*(.55+.45*n2));
+ x3=mix(x3,vec3(.93,.97,1.),.60*smoothstep(.55,1.,p));
+ // À la lèvre, l'eau sort de l'ombre de la pierre.
+ x3*=mix(vec3(.20,.25,.30),vec3(1.),smoothstep(.0,.26,p));
+ float bord=.90-.17*brin(vec2(v>0.?4.5:11.5,a*5.))*(.35+.65*p),al=1.-smoothstep(bord-.24,bord+.04,abs(v));
+ al*=(.80+.18*smoothstep(.3,.6,h))*smoothstep(0.,.07,p)*(1.-.85*smoothstep(.90,1.,p));
+ vec4 x=vec4(x3,1.)*al*teinte.a;
 #elif defined(ONDE)
  // L'image peinte de l'eau, vue à travers une surface qui bouge. Près des berges, elle se calme.
  vec2 o=(lieu-boite.xy)*force.z;float t=phase.x,a=force.x,loin=.55+.6*o.y/force.y;
@@ -65,6 +83,7 @@ void main(){
  n+=w*calme*(k1*1.05*cos(dot(k1,O)-1.35*t)+k2*.9*cos(dot(k2,O)-1.7*t+1.3*sin(O.x*.021))+k3*.42*cos(dot(k3,O)-2.5*t+sin(O.y*.05))+k4*.30*cos(dot(k4,O)+2.9*t+1.7*sin(O.x*.033-.4*t)))*.95;
  // Réfraction : la pierre du fond et les reflets se déplacent avec la pente, davantage là où c'est profond.
  vec2 d=n*vec2(15.,9.)*loin*(.30+.70*M.r);d.y=min(d.y,264.-o.y);
+ d*=smoothstep(.55,1.,min(M.a,texture(masque,q+d*1.5/vec2(force.y,phase.w)).a));
  vec4 x=texture(image,uv+d*phase2.xy);
  // Une crête concentre la lumière sur le fond, un creux l'étale.
  x.rgb*=1.+clamp((f.b-.502)*1.5,-.20,.45)*(.35+.65*M.r);
@@ -320,6 +339,15 @@ const c={gpu:true,canvas,texture,garder,
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tm);gl.activeTexture(gl.TEXTURE0)
   gl.uniform1i(u.champ,2);gl.uniform4f(u.boite,X(x,y),Y(x,y),w*k,h*k);gl.uniform4f(u.phase,t%3600,0,0,h);gl.uniform4f(u.phase2,uw/w,vh/h,lampes[0],lampes[1]);gl.uniform3f(u.force,vent,w,1/k)
   quad(trouver(img),0,x,y,w,h,u0,v0,u0+uw,v0+vh,[255,255,255,255]);vider();choisir(0)
+ },
+ // Une lame d'eau : points {x,y,w demi-largeur,s temps de chute de 0 à 1}, t en temps de chute.
+ lame(r,t,o){
+  vider();progs[6]??=programme('#define JET\n');choisir(6);gl.uniform4f(progs[6].u.phase,t%600,0,0,0)
+  for(let j=1;j<r.length;j++){
+   const n=place(null)
+   ;[[r[j-1],-1],[r[j],-1],[r[j],1],[r[j-1],1]].forEach(([p,c],q)=>coin(n+q,X(p.x-p.v*c*p.w,p.y+p.u*c*p.w),Y(p.x-p.v*c*p.w,p.y+p.u*c*p.w),p.s,c,4,0,0,0,255*o))
+  }
+  vider();choisir(0)
  },
  // Ruban posé le long d'une rivière. Bords fondus pour rejoindre les rives.
  courant(rubans,t){

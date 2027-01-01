@@ -327,6 +327,8 @@ const c={gpu:true,canvas,texture,garder,
   const k=cos(a),s=sin(a),t=trouver(img),i=place(t),z=lumiere?1:o,co=[r*z,g*z,b*z,lumiere?0:255*o]
   ;[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].forEach(([u,v],j)=>{const p=u*w,q=v*h,m=x+p*k-q*s,n=y+p*s+q*k;coin(i+j,X(m,n),Y(m,n),(sx+(u+.5)*sw)/W,(sy+(v+.5)*sh)/H,0,...co)})
  },
+ // Le soleil : ce qui est peint ici multiplie ce qu'il touche, la matière reste visible.
+ eclairer(f){vider();gl.blendFunc(gl.DST_COLOR,gl.ONE);f();vider();gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)},
  // Lumière douce qui s'ajoute au décor.
  lueur(x,y,rx,ry,[r,g,b],o){quad(null,7,x-rx,y-ry,2*rx,2*ry,-1,-1,1,1,[r*o,g*o,b*o,0])},
  // Neige au sol : la carte dit où elle tient en premier.

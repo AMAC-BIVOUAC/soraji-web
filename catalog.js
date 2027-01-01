@@ -12,7 +12,8 @@ const collections=[
    {id:'neige',jp:'Yuki',profile:7,asset:'hiver',limit:196,sound:'neige'},
    {id:'engawa',jp:'Engawa',name:{fr:'Véranda sous la pluie',en:'Veranda in the rain',es:'Veranda bajo la lluvia',it:'Veranda sotto la pioggia',de:'Veranda im Regen',pt:'Varanda à chuva',ru:'Веранда под дождём'},asset:'engawa',limit:210,sound:'pluie',scroll:3},
    {id:'onsen',jp:'Onsen',name:{fr:'Bain chaud sous la neige',en:'Hot spring in the snow',es:'Baño termal bajo la nieve',it:'Bagno termale sotto la neve',de:'Heiße Quelle im Schnee',pt:'Banho termal sob a neve',ru:'Горячий источник в снегу'},asset:'onsen',limit:210,sound:'onsen',scroll:3},
-   {id:'kodama',jp:'Kodama',name:{fr:'La souche millénaire',en:'The thousand-year stump',es:'El tocón milenario',it:'Il ceppo millenario',de:'Der tausendjährige Baumstumpf',pt:'O cepo milenar',ru:'Тысячелетний пень'},asset:'kodama',limit:210,sound:'kodama',scroll:3}
+   {id:'kodama',jp:'Kodama',name:{fr:'La souche millénaire',en:'The thousand-year stump',es:'El tocón milenario',it:'Il ceppo millenario',de:'Der tausendjährige Baumstumpf',pt:'O cepo milenar',ru:'Тысячелетний пень'},asset:'kodama',limit:210,sound:'kodama',scroll:3},
+   {id:'inari',jp:'Inari',name:{fr:'La clairière du sanctuaire',en:'The shrine clearing',es:'El claro del santuario',it:'La radura del santuario',de:'Die Lichtung des Schreins',pt:'A clareira do santuário',ru:'Поляна святилища'},asset:'inari',limit:210,sound:'inari',scroll:3}
   ],
   frames:[
    {id:'nacre',jp:'Raden',sens:{"fr": "Incrustation de nacre", "en": "Mother-of-pearl inlay", "es": "Incrustación de nácar", "it": "Intarsio di madreperla", "de": "Perlmutteinlage", "pt": "Incrustação de madrepérola", "ru": "Инкрустация перламутром"},profile:0,rail:'nacre'}, {id:'laque',jp:'Urushi',sens:{"fr": "Laque rouge et feuilles d’or", "en": "Red lacquer and golden leaves", "es": "Laca roja y hojas doradas", "it": "Lacca rossa e foglie d’oro", "de": "Roter Lack und goldene Blätter", "pt": "Laca vermelha e folhas douradas", "ru": "Красный лак и золотые листья"},profile:1,rail:'laque'},
@@ -54,7 +55,7 @@ function makeCatalog(packs){
    if(!terrain&&item.overlay&&!valid(item.overlay))throw Error('Frame '+key)
    if(item.profile!=null&&(!Number.isInteger(item.profile)||item.profile<0||item.profile>(terrain?7:8)))throw Error('Profile '+key)
    if(item.scroll!=null&&(!Number.isInteger(item.scroll)||item.scroll<0||item.scroll>7))throw Error("Scroll "+key)
-   if(item.sound&&!['printemps','automne','neige','zen','crepuscule','pluie','onsen','kodama'].includes(item.sound))throw Error('Sound '+key)
+   if(item.sound&&!['printemps','automne','neige','zen','crepuscule','pluie','onsen','kodama','inari'].includes(item.sound))throw Error('Sound '+key)
    maps[kind].set(key,{...item,key,pack:pack.id})
   }
  }

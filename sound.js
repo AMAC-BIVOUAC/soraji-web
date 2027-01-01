@@ -1,6 +1,6 @@
 // Un seul jardin décodé. Les deux couches partagent le même tampon PCM.
 const soundscape=(()=>{
- const kits={printemps:['goutte',6],crepuscule:['goutte',6],automne:['pas_feuilles',8],zen:['pas_gravier',8],neige:['pas_neige',6],pluie:['goutte',6],menu:['clochette',0],onsen:['goutte',0],kodama:['pas_feuilles',8]}
+ const kits={printemps:['goutte',6],crepuscule:['goutte',6],automne:['pas_feuilles',8],zen:['pas_gravier',8],neige:['pas_neige',6],pluie:['goutte',6],menu:['clochette',0],onsen:['goutte',0],kodama:['pas_feuilles',8],inari:['pas_feuilles',8]}
  const random=(a,b)=>a+(b-a)*Math.random(),previous={}
  let audio=null,active=null,unlocked=false,away=false
  function choose(key,n){
@@ -109,18 +109,19 @@ const soundscape=(()=>{
   return r.left<innerWidth&&r.right>0&&r.top<innerHeight&&r.bottom>0
  }
  function rare(s){
-  const bell=s.theme==='crepuscule',menu=s.theme==='menu',loin=s.theme==='kodama'
-  if(!bell&&!menu&&!loin&&s.theme!=='printemps')return
+  const bell=s.theme==='crepuscule',menu=s.theme==='menu',loin=s.theme==='kodama',oiseau=s.theme==='inari'
+  if(!bell&&!menu&&!loin&&!oiseau&&s.theme!=='printemps')return
   s.timer=setTimeout(()=>{
    if(s!==active)return
    if(loin)carillon(0,.5)
+   else if(oiseau){if(!s.muet)play(s,'uguisu',5,.03)}
    else if(menu){if(!s.muet)play(s,'clochette',10,.04)}
    else if(visible(s)&&audio.currentTime-s.last>.95){
     if(bell)play(s,'clochette',10,.066)
     else play(s,'goutte',6,.072)
    }
    rare(s)
-  },1000*(loin?random(22,55):menu?random(18,40):bell?random(65,160):random(28,78)))
+  },1000*(loin?random(22,55):oiseau?random(25,75):menu?random(18,40):bell?random(65,160):random(28,78)))
  }
  // Le carillon du Kodama : très loin, porté par le vent. Deux tintements ne se suivent jamais de trop près.
  function carillon(delai,f){

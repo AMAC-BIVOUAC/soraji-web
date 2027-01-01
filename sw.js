@@ -1,5 +1,5 @@
 // Garde le jeu dans le téléphone et le renouvelle à chaque version.
-const V='soraji-140'
+const V='soraji-141'
 self.addEventListener('install',()=>self.skipWaiting())
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('soraji-')&&k!==V)await caches.delete(k);await self.clients.claim()})()))
 self.addEventListener('fetch',e=>{

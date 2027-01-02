@@ -42,9 +42,9 @@ const kabira=(()=>{
   return attente??=(async()=>{
    regler();sol(jour.a);if(jour.t)sol(jour.b)
    const essai=u=>peinture.charger(catalogAsset(u),true).catch(()=>new Promise(r=>setTimeout(r,300)).then(()=>peinture.charger(catalogAsset(u),true))).catch(()=>null)
-   const plantes=await essai('kabira_plantes.webp'),bateaux=await essai('kabira_bateaux.webp'),[mer,air,ciel]=await Promise.all(['kabira_mer.webp','kabira_air.webp','kabira_ciel.webp'].map(image))
+   const plantes=await essai('kabira_plantes.webp'),bateaux=await essai('kabira_bateaux.webp'),[mer,air,ciel,rive_]=await Promise.all(['kabira_mer.webp','kabira_air.webp','kabira_ciel.webp','kabira_rive.webp'].map(image))
    await Promise.allSettled(Object.values(enCours))
-   tex={plantes,bateaux,mer,air,ciel};if(!temps){for(let i=0;i<400;i++)avancer(PAS);}
+   tex={plantes,bateaux,mer,air,ciel,rive:rive_};if(!temps){for(let i=0;i<400;i++)avancer(PAS);}
   })()
  }
  function liberer(){if(tex)for(const t of Object.values(tex))t?.close?.();for(const i in sols){sols[i].close?.();delete sols[i]}tex=null;attente=null}
@@ -55,9 +55,9 @@ const kabira=(()=>{
  const vent={v:.1,dans:entre(4,11),reste:0,pic:0,duree:1}
  function souffler(dt){
   vent.dans-=dt
-  if(vent.dans<0&&vent.reste<=0){vent.duree=entre(4,10);vent.reste=vent.duree;vent.pic=.16+.60*Math.pow(random(),1.6);vent.dans=vent.duree+entre(6,26)}
+  if(vent.dans<0&&vent.reste<=0){vent.duree=entre(4,10);vent.reste=vent.duree;vent.pic=.24+.62*Math.pow(random(),1.4);vent.dans=vent.duree+entre(4,17)}
   let g=0;if(vent.reste>0){vent.reste-=dt;const p=1-vent.reste/vent.duree;g=vent.pic*doux(p/.32)*(1-doux((p-.42)/.58))*(1+.12*sin(temps*2.1))}
-  const but=.15+.05*sin(temps*.21)+.035*sin(temps*.47+2)+g
+  const but=.20+.06*sin(temps*.21)+.035*sin(temps*.47+2)+g
   vent.v+=(but-vent.v)*(1-exp(-dt*2.4));tete=(tete+1)%300;trace[tete]=vent.v
  }
  // Le vent vient de la mer, à droite.
@@ -111,7 +111,45 @@ const kabira=(()=>{
  const eclats=Array.from({length:150},(_,i)=>{const y=52+215*Math.pow(sort(),.8);return {x:sort(150,1434),y,r:.5+1.7*(y-42)/230,p:sort(0,40),w:sort(.8,2)}})
  const CHEMIN=[[905,70,.9],[700,520,.55],[996,48,1.35],[372,44,1.3],[300,95,1]]
  const COUL_MER=[[255,214,190],[226,250,255],[255,196,96],[196,222,255],[255,250,220]]
- const rive=[[318,90],[272,100],[234,119],[206,142],[190,168],[192,194],[212,220],[248,244]]
+ // Le trait de côte : la pointe, l'anse, puis le rivage qui continue sous la rambarde.
+ const rive=(()=>{
+  const p=[[372,90],[345,95],[316,101],[286,108],[262,114],[240,122],[218,133],[200,146],[190,158],[189,169],[196,181],[209,193],[228,204],[252,216],[280,229],[310,241],[345,252],[392,263],[450,274],[530,285],[640,294],[780,300],[940,302],[1110,302],[1280,302],[1450,302]]
+  // La ligne du large, en face de chaque point : la houle en vient, presque droite, et épouse l'anse en approchant.
+  const g=[[430,106],[418,112],[405,118],[392,124],[380,130],[369,136],[359,142],[351,148],[345,154],[341,160],[341,166],[346,172],[355,177],[368,182],[385,187],[406,191],[432,195],[470,199],[520,202],[590,205],[680,207],[800,209],[950,210],[1110,210],[1280,210],[1450,210]]
+  let l=0
+  return p.map(([x,y],i)=>{if(i)l+=hypot(x-p[i-1][0],y-p[i-1][1]);const u=g[i][0]-x,v=g[i][1]-y,h=hypot(u,v);return {x,y,nx:u/h,ny:v/h,e:.34+.66*borne((y-88)/175),h,s:l}})
+ })()
+ const nappes=new Map()
+ // Une bande posée le long d'une ligne : bord(i) donne [décalage du front, largeur]. La texture suit la longueur, en miroir, sans raccord visible.
+ function longer(c,cle,pts,nom,bord,glisse,couleur,o){
+  const N=pts.length;let m=nappes.get(cle);if(!m){m={f:[],pos:new Float32Array(4*N),uv:new Float32Array(4*N)};for(let i=0;i<N-1;i++)m.f.push(2*i,2*i+2,2*i+3,2*i+1);nappes.set(cle,m)}
+  const [sx,sy,sw,sh]=imagesKabira[nom],L=sw-8
+  for(let i=0;i<N;i++){const p=pts[i],[d,l]=bord(p,i),v=((p.s*1.15/(.55+.45*p.e)+glisse)%(2*L)+2*L)%(2*L),u=sx+4+(v>L?2*L-v:v)
+   m.pos[4*i]=p.x+p.nx*d;m.pos[4*i+1]=p.y+p.ny*d;m.pos[4*i+2]=p.x+p.nx*(d+l);m.pos[4*i+3]=p.y+p.ny*(d+l);m.uv[4*i]=u;m.uv[4*i+1]=sy+1;m.uv[4*i+2]=u;m.uv[4*i+3]=sy+sh-1}
+  c.tissu(tex.plantes,m.f,m.pos,m.uv,tex.plantes.width,tex.plantes.height,[couleur[0]*o,couleur[1]*o,couleur[2]*o,255*o])
+ }
+ const pieds=piedsKabira.map(l=>l.map(([x,y],i)=>{const a=l[max(0,i-1)],b=l[min(l.length-1,i+1)],u=b[0]-a[0],v=b[1]-a[1],q=hypot(u,v);return {x,y,nx:-v/q*.5,ny:u/q,e:.30+.5*borne((y-60)/90),s:x}}))
+ const ECUME=[[255,226,222],[255,255,255],[255,212,176],[138,168,222],[255,253,244]]
+ // Une vague : elle se lève au large, avance en se gonflant, casse près du bord, monte sur le sable, puis se retire.
+ const VAGUES=[0,1,2].map(k=>({k,T:13.5,d:k/3}))
+ function vagues(c,T){
+  const co=de(ECUME),vt=.8+.5*ventEn(500,200)
+  c.masquer(tex.rive,...MASQ)
+  for(const w of VAGUES){
+   const n=floor(T/w.T+w.d),f0=(T/w.T+w.d)%1,force=.78+.22*sin(n*2.4+w.k*1.7),ph=n*97+w.k*41
+   // Elle n'arrive pas partout au même instant
+   const f=p=>borne(f0-.05*sin(p.s*.0046+ph)-.02*sin(p.s*.013+ph*2)),ou=(p,q)=>{const a=p.e*(1.6*sin(p.s*.045+ph)+1.1*sin(p.s*.11+ph*3));return (q<.58?p.h*(1-q/.58)**1.25:q<.72?-10*p.e*force*sin((q-.58)/.14*PI/2):-10*p.e*force+13*p.e*doux((q-.72)/.28))+a}
+   const leve=doux((f0-.04)/.30)*(1-doux((f0-.50)/.12));if(leve>.02)longer(c,'h'+w.k,rive,'houle',p=>{const q=f(p),l=(24+14*doux(q/.5))*p.e;return [ou(p,q)-l*.4,l]},ph*3,co,min(.9,leve*.72*force*vt))
+   const mousse=doux((f0-.40)/.16)*(1-doux((f0-.74)/.25));if(mousse>.02)longer(c,'e'+w.k,rive,'ecume',p=>{const q=f(p);return [ou(p,q),(7+32*doux((q-.44)/.3))*p.e]},ph*5,co,mousse)
+   // Le rouleau : au moment où elle casse, le front est épais et blanc
+   const casse=doux((f0-.44)/.10)*(1-doux((f0-.62)/.16));if(casse>.02)longer(c,'r'+w.k,rive,'ecume',p=>{const q=f(p);return [ou(p,q)-1*p.e,(9+9*doux((q-.5)/.2))*p.e]},ph*5+211,co,casse*force)
+  }
+  c.masquer(null)
+  // Au pied des îles, l'eau bat les rochers
+  c.masquer(tex.mer,...MASQ)
+  pieds.forEach((l,k)=>{for(const j of [0,1]){const g=(T/6.4+j*.5+k*.31)%1,o=sin(PI*g)**1.2;if(o>.03)longer(c,'p'+k+j,l,'ecume',p=>[(-3+5.5*g+1.2*sin(p.s*.06+T*.5+j*3))*p.e,(6+9*g)*p.e],j*170+floor(T/6.4+j*.5)*53,co,o*.72)}})
+  c.masquer(null)
+ }
  // ---- Les bateaux : mêmes coques, à toutes les distances. Plus c'est loin, plus c'est petit et lent.
  const PROF=.34
  function trajet(teintes,decale,repos,chemin,allure=17){
@@ -162,7 +200,7 @@ const kabira=(()=>{
  // ---- Les plantes : des ressorts. Chaque buisson bouge d'abord d'un bloc, puis chaque feuille selon sa taille.
  // Ce sont les plantes de l'image d'origine, pièce par pièce : au repos, elles la recomposent exactement.
  const groupes=groupesKabira.map(([x,y,k],i)=>({x,y,k,a:0,v:0,e:i*1.7,W:1.5+.22*(i%4)}))
- const GENRES={tige:['tige',0,0],feuil:['feuille',.065,.35],palme:['palme',.12,.8],bouga:['fleur',.055,.2],frang:['fleur',.05,.15]}
+ const GENRES={tige:['tige',0,0],feuil:['feuille',.085,.45],palme:['palme',.165,1.0],bouga:['fleur',.072,.26],frang:['fleur',.066,.2]}
  const pieces=plantesKabira.map(([nom,g,x,y,e,type,teintes,a0=0],n)=>{
   const [sx,sy,sw,sh,ax,ay]=imagesKabira[nom],[genre,F,pli]=GENRES[type],nx=3,ny=3,N=16
   const m={N,x:new Float32Array(N),y:new Float32Array(N),uv:new Float32Array(2*N),pos:new Float32Array(2*N),f:[]};let L=0,mx=0,my=0
@@ -174,7 +212,7 @@ const kabira=(()=>{
   return {g:groupes[g],x,y,genre,W,F,bras,pli,long:L,m,a:0,v:0,e:random()*TAU,cx:x+mx,cy:y+my,teintes,t:[200,200,200,255]}
  })
  function plier(dt){
-  for(const g of groupes){const u=ventEn(g.x,g.y),but=-g.k*(.048*u+.030*(.15+u)*sin(temps*g.W*.9+g.e));g.v+=(-g.W*g.W*(g.a-but)-g.W*.8*g.v)*dt;g.a+=g.v*dt}
+  for(const g of groupes){const u=ventEn(g.x,g.y),but=-g.k*(.060*u+.040*(.15+u)*sin(temps*g.W*.9+g.e));g.v+=(-g.W*g.W*(g.a-but)-g.W*.8*g.v)*dt;g.a+=g.v*dt}
   for(const p of pieces){
    const u=ventEn(p.cx,p.cy),pousse=1-exp(-1.25*max(0,u)),fr=p.W*.5,but=p.F*(p.bras*pousse*.9+(.07+.70*u)*(.62*sin(temps*fr+p.e)+.38*sin(temps*fr*1.63+p.e*2.3)))
    p.v+=(-p.W*p.W*(p.a-but)-p.W*.42*p.v)*dt;p.a+=p.v*dt
@@ -307,8 +345,7 @@ const kabira=(()=>{
    // Le chemin de lumière scintille davantage
    if(ch[2]>.6)for(let i=0;i<46;i++){const y=50+217*((i*.6180339)%1),l=ch[1]*.62*(.5+.9*(y-42)/230),k=floor(T*.55+i*.37),a=(i*137.1+k*71.7)%1*0+sin(i*12.9+k*78.2)*43758.5,x=ch[0]+l*((a-floor(a))*2-1),f=(T*.55+i*.37)%1,o=sin(PI*f)**2*(ch[2]-.5)*.95;if(la(x,y,14))c.lueur(x,y,5+9*(y-42)/230,1+1.4*(y-42)/230,co,borne(o))}
    c.masquer(null)
-   // L'écume va et vient sur la plage
-   for(let k=0;k<3;k++){const f=(T*.085+k/3)%1,d=mel(-13,2.5,doux(f*1.15)),o=sin(PI*f)**1.3*(1-.5*nuit),pts=rive.map(([x,y],i)=>{const q=rive[min(i+1,7)],p=rive[max(i-1,0)],u=q[0]-p[0],v=q[1]-p[1],l=hypot(u,v);return [x+v/l*d+1.6*sin(i*2.1+T*.7+k*2),y-u/l*d]});const co=nuit>.5?'#a9c4ee':'#fffdf4';for(const [w,a] of [[11,.06],[7,.09],[3.5,.11]]){c.globalAlpha=o*a;c.ruban(pts.map(([x,y],i)=>[x,y,w*(.35+.65*i/7)*(1-.35*f)]),co)}}
+   if(!fige)vagues(c,T)
    c.globalAlpha=1
    if(nuit>.05)for(const p of port)if(la(p.x,p.y,5))c.lueur(p.x,p.y,3.4,2.4,[255,190,104],nuit*borne(.34+.34*sin(T*p.w+p.p)))
    if(tex.bateaux&&tex.air){c.masquer(tex.air,...MASQ);bateaux(c,T+300);c.masquer(null)}

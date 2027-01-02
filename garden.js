@@ -187,7 +187,7 @@ function size(){
  const {limit,wide=173}=catalog.garden()
  // Cover all four sides with the board centered at the player focus.
  // Certains décors viennent plus près du plateau : le jardin s'écarte alors juste assez pour ne rien recouvrir.
- const ecart={ginkgo:2.52,glycines:2.55,cascade:2.71,pagode:2.72,sakura:2.42,bambous:2.55,engawa:2.42,onsen:2.6,kodama:2.42,inari:2.5,kabira:3.115}[catalog.garden().id]||2.32
+ const ecart={ginkgo:2.52,glycines:2.55,cascade:2.71,pagode:2.72,sakura:2.42,bambous:2.55,engawa:2.42,onsen:2.6,kodama:2.42,inari:2.5,kabira:3.35}[catalog.garden().id]||2.32
  m=Math.max(s*ecart,sj*1.065*512/limit,2*gx,2*(w-gx),2*gy,2*(h-gy))
  const cx=gx,cy=gy
  emprise=Math.max(1.11*s*400/m,wide*400/512)+3
@@ -380,7 +380,7 @@ home()
   avant=t
   if(t-prec<1000)return
   const duree=t-prec,tri=temps.slice().sort((a,b)=>a-b),carte=peinture&&peinture.nom()
-  boite.textContent=['V143 '+Math.round(1000*temps.length/duree)+' images/s','jardin : '+Math.round(1000*vu.paint/duree)+'/s','pire image : '+Math.round(tri[tri.length-1]||0)+' ms',(peinture?'GPU : '+carte:'sans carte graphique'),'toile '+sol.width+'x'+sol.height+'  finesse '+finesse,'ecran '+innerWidth+'x'+innerHeight+' x'+devicePixelRatio.toFixed(2)+'  mem '+(navigator.deviceMemory||'?')].join('\n')
+  boite.textContent=['V144 '+Math.round(1000*temps.length/duree)+' images/s','jardin : '+Math.round(1000*vu.paint/duree)+'/s','pire image : '+Math.round(tri[tri.length-1]||0)+' ms',(peinture?'GPU : '+carte:'sans carte graphique'),'toile '+sol.width+'x'+sol.height+'  finesse '+finesse,'ecran '+innerWidth+'x'+innerHeight+' x'+devicePixelRatio.toFixed(2)+'  mem '+(navigator.deviceMemory||'?')].join('\n')
   temps=[];vu.paint=0;prec=t
  }
  addEventListener('touchstart',e=>{

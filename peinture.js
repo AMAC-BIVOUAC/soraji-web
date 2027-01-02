@@ -72,7 +72,7 @@ void main(){
  // Petits éclats là où le ciel se reflète.
  float e=smoothstep(.62,1.,sin(o.y*1.35/loin+1.3*sin(o.x*.05+.5*t)-1.7*t)*sin(o.x*.17+2.6*sin(o.y*.37+.6*t)+.9*t)*.62+.42*pente);
  x.rgb+=vec3(.80,.93,1.)*e*(.03+.5*l)*cote*min(1.,a);
- x.rgb=min(x.rgb,vec3(1.));
+ x.rgb=min(x.rgb,vec3(1.));x=vec4(x.rgb,1.)*teinte.a;
 #elif defined(BAIN)
  // Le bain : pente de l'onde calculée, plus les rides du vent. Tout le reste en découle.
  vec2 o=(lieu-boite.xy)*force.z,q=o/vec2(force.y,phase.w);float t=phase.x,w=force.x;
@@ -316,10 +316,10 @@ const c={gpu:true,canvas,texture,garder,
   vider();choisir(1)
  },
  // Une image d'eau qui ondule, découpée par le masque en cours.
- onde(img,sx,sy,sw,sh,x,y,w,h,t,amp){
+ onde(img,sx,sy,sw,sh,x,y,w,h,t,amp,o=1){
   vider();trouver(img);choisir(4);const u=progs[4].u,W=img.width,H=img.height
   gl.uniform4fv(u.boite,boite);gl.uniform4f(u.phase,t%3600,0,0,0);gl.uniform4f(u.phase2,sw/W/w,sh/H/h,0,0);gl.uniform3f(u.force,amp,h,1/echelle())
-  quad(trouver(img),0,x,y,w,h,sx/W,sy/H,(sx+sw)/W,(sy+sh)/H,[255,255,255,255]);vider();choisir(1)
+  quad(trouver(img),0,x,y,w,h,sx/W,sy/H,(sx+sw)/W,(sy+sh)/H,[255,255,255,255*o]);vider();choisir(1)
  },
  // Un morceau d'image, tourné et teinté. Opacité nulle : la couleur s'ajoute comme une lumière.
  teindre(img,sx,sy,sw,sh,x,y,w,h,a,[r,g,b,o],lumiere){
@@ -329,6 +329,22 @@ const c={gpu:true,canvas,texture,garder,
  },
  // Le soleil : ce qui est peint ici multiplie ce qu'il touche, la matière reste visible.
  eclairer(f){vider();gl.blendFunc(gl.DST_COLOR,gl.ONE);f();vider();gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)},
+ nappe(f,x,y,w,h,[r,g,b],o){
+  vider();const l=Math.max(2,Math.ceil(canvas.width/3)),H=Math.max(2,Math.ceil(canvas.height/3))
+  if(!voile||voile.l!==l||voile.h!==H||!gl.isTexture(voile.t)){
+   if(voile&&gl.isTexture(voile.t)){gl.deleteTexture(voile.t);gl.deleteFramebuffer(voile.f)}
+   voile={l,h:H,t:gl.createTexture(),f:gl.createFramebuffer()};gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,voile.t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,l,H)
+   for(const [p,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_MIN_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,p,v)
+   gl.bindFramebuffer(gl.FRAMEBUFFER,voile.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,voile.t,0);liee=voile.t
+  }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,voile.f);gl.viewport(0,0,l,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.blendEquation(gl.MAX)
+  courante=null;f();vider();gl.blendEquation(gl.FUNC_ADD);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height)
+  // De l'espace du décor à celui de la toile ; le bord est adouci par quelques passes décalées
+  const U=x=>(x*vue[0]+vue[2]+1)/2,V=y=>(y*vue[1]+vue[3]+1)/2,k=echelle(),q=2.1*k,n=6
+  for(let i=0;i<n;i++){const a=i*6.2832/n+.4,d=i%2?q:q*.45,dx=d*cos(a),dy=d*sin(a),p=o/(n-i*o*.5),j=place(voile.t),z=[r*p,g*p,b*p,255*p]
+   ;[[x,y],[x+w,y],[x+w,y+h],[x,y+h]].forEach(([m,t],e)=>coin(j+e,X(m,t),Y(m,t),U(X(m,t)+dx),V(Y(m,t)+dy),5,...z))}
+  vider();courante=null
+ },
  // Lumière douce qui s'ajoute au décor.
  lueur(x,y,rx,ry,[r,g,b],o){quad(null,7,x-rx,y-ry,2*rx,2*ry,-1,-1,1,1,[r*o,g*o,b*o,0])},
  // Neige au sol : la carte dit où elle tient en premier.
@@ -414,7 +430,7 @@ const c={gpu:true,canvas,texture,garder,
  get perdu(){return perdu}
 }
 c.translate=(x,y)=>{const u=X(x,y);e.y=Y(x,y);e.x=u}
-let boite=[0,0,1,1],passe=false,surface=null
+let boite=[0,0,1,1],passe=false,surface=null,voile=null
 // Bit 128 : découpe. Bit 1 : point déjà à l'ombre, pour que deux ombres ne se cumulent jamais.
 function pochoir(){
  if(passe){gl.enable(gl.STENCIL_TEST);gl.stencilMask(1);gl.stencilFunc(gl.EQUAL,e.clip?128:0,e.clip?129:1);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR)}
